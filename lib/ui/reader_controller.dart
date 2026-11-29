@@ -270,6 +270,12 @@ class ReaderController extends ChangeNotifier {
     unawaited(WakelockPlus.toggle(enable: want).catchError((Object _) {}));
   }
 
+  /// Pages currently decoded and kept (for tests and debug checks).
+  int get loadedPageCount => _loader.loadedIndices.length;
+
+  /// Memory held by decoded pages, including images kept during a resize.
+  int get decodedBytes => _loader.totalCost + (_staleLoader?.totalCost ?? 0);
+
   /// Whether the screen is being kept awake (for tests and debug checks).
   bool get keepsScreenAwake => _wakelockOn;
 

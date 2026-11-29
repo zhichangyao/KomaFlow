@@ -47,7 +47,7 @@ class WindowControl extends ChangeNotifier {
 
   /// Debug builds only: minimize / restore the window (for automated checks).
   Future<void> debugMinimize(bool minimize) async {
-    if (_isMac && kDebugMode) {
+    if (_isMac && !kReleaseMode) {
       await _channel.invokeMethod<void>(
         minimize ? 'debugMiniaturize' : 'debugDeminiaturize',
       );

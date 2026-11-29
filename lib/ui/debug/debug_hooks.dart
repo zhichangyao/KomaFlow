@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
@@ -5,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../core/layout/page_frames.dart';
@@ -13,8 +15,8 @@ import '../../core/playback/playback_settings.dart';
 import '../platform/window_control.dart';
 import '../reader_controller.dart';
 
-/// Debug-build-only VM service extensions for automated checks
-/// (see tool/debug_client.dart). Nothing is registered in release builds.
+/// VM service extensions for automated checks (see tool/debug_client.dart).
+/// Registered in debug and profile builds only, never in release builds.
 ///
 /// * `ext.iv.snapshot` `path=<file.png>`: saves a PNG of the window.
 /// * `ext.iv.command` `cmd=<name>`: runs a reader command and returns state.
@@ -23,8 +25,9 @@ void installDebugHooks(
   ReaderController controller,
   WindowControl window,
 ) {
-  if (!kDebugMode || _installed) return;
+  if (kReleaseMode || _installed) return;
   _installed = true;
+  SchedulerBinding.instance.addTimingsCallback(_timings.addAll);
 
   developer.registerExtension('ext.iv.snapshot', (method, params) async {
     final boundary = boundaryKey.currentContext?.findRenderObject();
@@ -71,6 +74,15 @@ void installDebugHooks(
         await controller.openPath(params['path']!);
       case 'state':
         break;
+      case 'timings:reset':
+        _timings.clear();
+      case final c when c.startsWith('burst:'):
+        // burst:<count>:<ms> turns <count> pages, one every <ms> ms.
+        final [_, n, ms] = c.split(':');
+        var left = int.parse(n);
+        Timer.periodic(Duration(milliseconds: int.parse(ms)), (t) {
+          if (left-- <= 0 || !s.next()) t.cancel();
+        });
       default:
         if (cmd.startsWith('mode:')) {
           s.setMode(ViewMode.values.byName(cmd.substring(5)));
@@ -113,9 +125,40 @@ void installDebugHooks(
         'scrollSpeed': s.autoScroll.speed,
         'endAction': controller.settings.endAction.name,
         'error': controller.error,
+        'loadedPages': controller.loadedPageCount,
+        'decodedMB': (controller.decodedBytes / (1 << 20)).toStringAsFixed(1),
+        'frames': _frameStats(),
       }),
     );
   });
 }
 
 bool _installed = false;
+final _timings = <ui.FrameTiming>[];
+
+Map<String, Object> _frameStats() {
+  if (_timings.isEmpty) return {'count': 0};
+  double ms(Duration d) => d.inMicroseconds / 1000;
+  List<double> sorted(Iterable<double> v) => v.toList()..sort();
+  double pct(List<double> v, double p) => v[((v.length - 1) * p).round()];
+  final build = sorted(_timings.map((t) => ms(t.buildDuration)));
+  final raster = sorted(_timings.map((t) => ms(t.rasterDuration)));
+  final over = _timings
+      .where(
+        (t) =>
+            t.buildDuration + t.rasterDuration >
+            const Duration(microseconds: 16667),
+      )
+      .length;
+  String f(double v) => v.toStringAsFixed(1);
+  return {
+    'count': _timings.length,
+    'buildP50': f(pct(build, .5)),
+    'buildP99': f(pct(build, .99)),
+    'buildMax': f(build.last),
+    'rasterP50': f(pct(raster, .5)),
+    'rasterP99': f(pct(raster, .99)),
+    'rasterMax': f(raster.last),
+    'over16ms': over,
+  };
+}

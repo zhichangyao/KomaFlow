@@ -8,7 +8,7 @@
 
 一个开源的 Mac 漫画 / 图片阅读器，核心是**自动播放**：按顺序自动翻页，播放中可以随时调整速度，并且立即生效。用 Flutter 编写，第一版发布 macOS，同时保证 iOS 可以编译运行。
 
-> 状态：开发中（第 2 阶段 MVP）。
+> 状态：第 2 阶段 MVP 已完成，可以在 macOS 上使用，iOS 可以编译运行。下一步是第 3 阶段：用 ImageIO 原生解码（HEIC / AVIF / JXL）。
 
 ### 功能（MVP 目标）
 
@@ -46,6 +46,28 @@ flutter run -d macos
 flutter test
 ```
 
+也可以在命令行里直接打开一本书：
+
+```bash
+build/macos/Build/Products/Debug/image_viewer.app/Contents/MacOS/image_viewer ~/Comics/某本漫画.cbz
+```
+
+macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需要改用 security-scoped bookmark，说明写在 `macos/Runner/*.entitlements` 的注释里。
+
+### 已知限制
+
+- 动图（GIF / WebP / APNG）只显示第一帧。
+- 还不支持 rar / 7z，也不支持压缩包里再套压缩包。
+- iOS 上目前只能打开 zip / cbz，不能打开文件夹。
+- zip 里的文件名不是 UTF-8 时，按 GBK 解码；还不能手动切换成 Shift-JIS 等其他编码。
+- 手动翻到最后一页时只会提示“已经是最后一页”。“读到最后：停止 / 循环 / 下一本”这个设置只在自动播放时生效。
+
+### 开发工具
+
+- `tool/make_test_book.swift`：生成带页码的测试书（普通页、横图对页、条漫长图）。
+- `tool/debug_client.dart`：debug 和 profile 构建会注册 VM service 钩子，可以用它截图、翻页、读取状态和帧时间统计（release 构建里没有这些钩子）。
+- 性能验证结果见 `docs/performance.md`：600 页的书以每秒 20 页的速度连续翻页，没有一帧超过 16 ms，内存保持不变。
+
 ### 代码结构
 
 - `lib/core/`：纯 Dart，不依赖 Flutter。负责文件扫描、自然排序、解压、页面列表、预加载、自动播放调度、阅读进度。`test/core_purity_test.dart` 会检查这一层有没有引用 Flutter。
@@ -66,7 +88,7 @@ flutter test
 
 An open-source manga / image reader for macOS built around **auto-play**: pages turn by themselves, and you can change the speed while it plays, with the change taking effect right away. Written in Flutter; the first release targets macOS, and iOS is kept building and running from day one.
 
-> Status: in development (phase 2, MVP).
+> Status: phase 2 MVP done: usable on macOS, builds and runs on iOS. Next is phase 3: native ImageIO decoding (HEIC / AVIF / JXL).
 
 ### Features (MVP goals)
 
@@ -103,6 +125,28 @@ flutter run -d macos
 ```bash
 flutter test
 ```
+
+A book can also be opened from the command line:
+
+```bash
+build/macos/Build/Products/Debug/image_viewer.app/Contents/MacOS/image_viewer ~/Comics/SomeBook.cbz
+```
+
+The macOS App Sandbox is off for now (no App Store release). Shipping on the App Store will need security-scoped bookmarks; see the notes in `macos/Runner/*.entitlements`.
+
+### Known limitations
+
+- Animated GIF / WebP / APNG show their first frame only.
+- No rar / 7z yet, no archives inside archives.
+- iOS opens zip / cbz only, not folders, for now.
+- Zip entry names that are not UTF-8 are decoded as GBK; no manual switch to Shift-JIS etc. yet.
+- Turning past the last page by hand only shows a notice; "at the end: stop / loop / next book" applies to auto-play.
+
+### Development tools
+
+- `tool/make_test_book.swift` generates numbered test books (pages, spreads, webtoon strips).
+- `tool/debug_client.dart` drives debug / profile builds through VM service hooks: screenshots, commands, state and frame timings (absent from release builds).
+- Performance results are in `docs/performance.md`: a 600-page book paged at 20 pages/s with no frame over 16 ms and flat memory.
 
 ### Layout
 
