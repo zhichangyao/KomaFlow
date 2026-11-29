@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="许可：MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg" alt="许可：PolyForm Noncommercial 1.0.0"></a>
   <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20iOS%2015%2B-lightgrey.svg" alt="平台：macOS 12+ | iOS 15+">
   <img src="https://img.shields.io/badge/Flutter-3.47%2B-02569B.svg?logo=flutter" alt="Flutter 3.47+">
 </p>
@@ -99,4 +99,8 @@ KomaFlow 的行为参考了 Windows 上的开源图片阅读器 [NeeView](https:
 
 ## 许可
 
-[MIT](LICENSE) © 2026 zhichangyao
+KomaFlow 的源代码公开，采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（非商业许可）：可以出于任何非商业目的使用、修改和分享，包括个人使用、学习、业余项目，以及学校、慈善机构和公共机构使用。**不允许商业使用。** 需要商业授权请在 [GitHub](https://github.com/zhichangyao) 上联系作者。以英文许可原文为准。
+
+[`packages/imageio_decoder`](packages/imageio_decoder) 里的 ImageIO 插件采用 MIT 许可。
+
+© 2026 zhichangyao

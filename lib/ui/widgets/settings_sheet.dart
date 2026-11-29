@@ -133,7 +133,7 @@ class _SettingsDialog extends StatelessWidget {
                 ListTile(
                   title: const Text('开源许可'),
                   subtitle: const Text(
-                    '$appTitle $appVersion · MIT 许可 · 用到的开源库和它们的许可',
+                    '$appTitle $appVersion · 非商业许可 · 用到的开源库和它们的许可',
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => showAppLicenses(context),
@@ -164,7 +164,9 @@ void showAppLicenses(BuildContext context) => showLicensePage(
     child: Icon(Icons.auto_stories, size: 48),
   ),
   applicationLegalese:
-      '© 2026 zhichangyao · MIT License\n'
+      '© 2026 zhichangyao\n'
+      'PolyForm Noncommercial License 1.0.0: free for noncommercial use; '
+      'commercial use is not permitted.\n'
       'Behavior modeled on NeeView by neelabo (MIT); no NeeView code is used.',
 );
 

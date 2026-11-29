@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-orange.svg" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <img src="https://img.shields.io/badge/platform-macOS%2012%2B%20%7C%20iOS%2015%2B-lightgrey.svg" alt="Platform: macOS 12+ | iOS 15+">
   <img src="https://img.shields.io/badge/Flutter-3.47%2B-02569B.svg?logo=flutter" alt="Flutter 3.47+">
 </p>
@@ -101,4 +101,8 @@ KomaFlow's behavior is modeled on [NeeView](https://github.com/neelabo/NeeView),
 
 ## License
 
-[MIT](LICENSE) © 2026 zhichangyao
+KomaFlow is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for any noncommercial purpose: personal use, study, hobby projects, and use by schools, charities and public institutions. **Commercial use is not permitted.** For a commercial license, contact the author on [GitHub](https://github.com/zhichangyao).
+
+The ImageIO plugin in [`packages/imageio_decoder`](packages/imageio_decoder) is under the MIT License.
+
+© 2026 zhichangyao

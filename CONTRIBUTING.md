@@ -68,4 +68,4 @@ The macOS App Sandbox is turned off because the app is not distributed through t
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+KomaFlow is under the [PolyForm Noncommercial License 1.0.0](LICENSE). By contributing, you agree that your contributions are licensed under the same terms, and that the project's author may also license them under other terms, including commercial licenses. Contributions to `packages/imageio_decoder` are under that package's MIT License.

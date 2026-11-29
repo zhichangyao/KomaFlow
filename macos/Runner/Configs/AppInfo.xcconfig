@@ -11,4 +11,4 @@ PRODUCT_NAME = KomaFlow
 PRODUCT_BUNDLE_IDENTIFIER = com.zhichangyao.komaflow
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 zhichangyao. MIT License.
+PRODUCT_COPYRIGHT = Copyright © 2026 zhichangyao. PolyForm Noncommercial License 1.0.0.
