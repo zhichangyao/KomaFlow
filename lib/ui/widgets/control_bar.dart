@@ -87,15 +87,16 @@ class ControlBar extends StatelessWidget {
             playing ? Icons.pause_circle_filled : Icons.play_circle_fill,
           ),
         ),
+        // − / + change the number shown next to them (decision Q2).
         IconButton(
-          tooltip: webtoon ? '减慢（-）' : '减慢（-）',
-          onPressed: session.slower,
+          tooltip: webtoon ? '减慢（-）' : '每页少停 0.5 秒（-）',
+          onPressed: session.stepDown,
           icon: const Icon(Icons.remove),
         ),
         Expanded(child: webtoon ? _scrollSpeedSlider() : _intervalSlider()),
         IconButton(
-          tooltip: '加快（+）',
-          onPressed: session.faster,
+          tooltip: webtoon ? '加快（+）' : '每页多停 0.5 秒（+）',
+          onPressed: session.stepUp,
           icon: const Icon(Icons.add),
         ),
         SizedBox(

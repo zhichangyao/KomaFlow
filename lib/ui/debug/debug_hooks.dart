@@ -75,10 +75,10 @@ void installDebugHooks(
         s.previous();
       case 'play':
         s.togglePlay();
-      case 'faster':
-        s.faster();
-      case 'slower':
-        s.slower();
+      case 'plus':
+        s.stepUp();
+      case 'minus':
+        s.stepDown();
       case 'pause':
         s.pausePlayback();
       case 'minimize' || 'restore':

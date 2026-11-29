@@ -380,18 +380,20 @@ class ReaderSession {
     if (was) _notify();
   }
 
-  /// `+`: faster (shorter interval / more pixels per second).
-  void faster() => _changeSpeed(1);
+  /// `+`: raises the value the speed control shows (decision Q2): a longer
+  /// interval per page (slower) in the paged modes, more pixels per second
+  /// (faster) in webtoon mode.
+  void stepUp() => _stepSpeedValue(1);
 
-  /// `-`: slower.
-  void slower() => _changeSpeed(-1);
+  /// `-`: lowers the shown value (see [stepUp]).
+  void stepDown() => _stepSpeedValue(-1);
 
-  void _changeSpeed(int steps) {
+  void _stepSpeedValue(int steps) {
     if (_mode == ViewMode.webtoon) {
       autoScroll.speed = ScrollSpeed.stepBy(autoScroll.speed, steps);
       _notify();
     } else {
-      autoPlay.interval = PageInterval.stepBy(autoPlay.interval, -steps);
+      autoPlay.interval = PageInterval.stepBy(autoPlay.interval, steps);
     }
   }
 

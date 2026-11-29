@@ -23,26 +23,26 @@ import 'widgets/settings_sheet.dart';
 
 bool get _isMac => !kIsWeb && Platform.isMacOS;
 
-final _fasterKeys = <LogicalKeyboardKey>{
+final _plusKeys = <LogicalKeyboardKey>{
   LogicalKeyboardKey.equal,
   LogicalKeyboardKey.add,
   LogicalKeyboardKey.numpadAdd,
   LogicalKeyboardKey.numpadEqual,
 };
-final _slowerKeys = <LogicalKeyboardKey>{
+final _minusKeys = <LogicalKeyboardKey>{
   LogicalKeyboardKey.minus,
   LogicalKeyboardKey.numpadSubtract,
 };
 
-/// +1 for "faster" (`=`, `+`, numpad `+` / `=`), -1 for "slower" (`-`,
-/// numpad `-`), 0 otherwise. Also matches by typed character, so layouts
+/// +1 for `+` (`=`, `+`, numpad `+` / `=`), -1 for `-` (`-`, numpad `-`),
+/// 0 otherwise. Also matches by typed character, so layouts
 /// where '+' is not on the '=' key behave the same.
 @visibleForTesting
 int speedStepForKey(LogicalKeyboardKey key, String? character) {
-  if (_fasterKeys.contains(key) || character == '+' || character == '=') {
+  if (_plusKeys.contains(key) || character == '+' || character == '=') {
     return 1;
   }
-  if (_slowerKeys.contains(key) || character == '-') return -1;
+  if (_minusKeys.contains(key) || character == '-') return -1;
   return 0;
 }
 
@@ -263,10 +263,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (!keys.isMetaPressed) {
       switch (speedStepForKey(key, e.character)) {
         case 1:
-          _session.faster();
+          _session.stepUp();
           return KeyEventResult.handled;
         case -1:
-          _session.slower();
+          _session.stepDown();
           return KeyEventResult.handled;
       }
     }

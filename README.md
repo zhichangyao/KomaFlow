@@ -32,7 +32,7 @@
 | ← / → | 往左 / 往右翻页（跟随阅读方向） |
 | Shift + ← / → | 只移动一页（修正双页配对） |
 | 空格 | 开始 / 暂停自动播放 |
-| `+` / `-` | 加快 / 减慢 |
+| `+` / `-` | 调大 / 调小速度数值：翻页时是每页停留的秒数，条漫时是滚动速度 |
 | F | 切换全屏 |
 | Esc | 退出全屏 |
 
@@ -121,7 +121,7 @@ The name: *koma* (コマ) is Japanese for a manga panel, and the panels *flow* o
 | ← / → | Turn the page left / right (follows reading direction) |
 | Shift + ← / → | Move by a single page (fix spread pairing) |
 | Space | Start / pause auto-play |
-| `+` / `-` | Faster / slower |
+| `+` / `-` | Raise / lower the speed value shown: seconds per page when paging, scroll speed in webtoon mode |
 | F | Toggle full screen |
 | Esc | Leave full screen |
 

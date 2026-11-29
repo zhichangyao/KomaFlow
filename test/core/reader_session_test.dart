@@ -186,17 +186,22 @@ void main() {
       expect(s.frame!.first, 2);
     });
 
-    test('+ / - change the speed live (Q2, Q3)', () async {
+    test('+ / - raise / lower the shown speed value live (Q2, Q3)', () async {
       final s = newSession();
       await s.open(FakeBook('/a', 5));
-      s.faster();
-      expect(s.autoPlay.interval, const Duration(milliseconds: 4500));
-      s.slower();
-      s.slower();
+      // Paged: the value is seconds per page, so + means a longer stay.
+      s.stepUp();
       expect(s.autoPlay.interval, const Duration(milliseconds: 5500));
+      s.stepDown();
+      s.stepDown();
+      expect(s.autoPlay.interval, const Duration(milliseconds: 4500));
+      // Webtoon: the value is pixels per second, so + means faster.
       s.setMode(ViewMode.webtoon);
-      s.faster();
+      s.stepUp();
       expect(s.autoScroll.speed, 110);
+      s.stepDown();
+      s.stepDown();
+      expect(s.autoScroll.speed, 91);
     });
 
     test('pausePlayback stops both kinds of playback', () async {
