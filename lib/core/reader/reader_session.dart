@@ -45,10 +45,12 @@ class ReaderSession {
   ReaderSession({
     this.progress,
     this.defaults = const ReaderDefaults(),
+    String Function(String bookPath)? progressKey,
     OpenAdjacentBook? openAdjacent,
     Duration Function()? clock,
     TimerFactory? createTimer,
-  }) : _openAdjacent = openAdjacent ?? opener.openAdjacentBook {
+  }) : _openAdjacent = openAdjacent ?? opener.openAdjacentBook,
+       progressKey = progressKey ?? _identity {
     autoPlay = AutoPlayScheduler(
       onTurn: _onAutoTurn,
       clock: clock,
@@ -57,6 +59,10 @@ class ReaderSession {
   }
 
   final ProgressStore? progress;
+
+  /// Maps a book path to its key in [progress] (iOS: relative to the app's
+  /// library folder, see libraryProgressKey).
+  final String Function(String bookPath) progressKey;
 
   /// Settings for books opened from now on that have none saved.
   ReaderDefaults defaults;
@@ -148,7 +154,7 @@ class ReaderSession {
     _book = book;
     _sizes.clear();
 
-    final saved = progress?[book.path];
+    final saved = progress?[progressKey(book.path)];
     _mode = saved?.mode ?? defaults.mode;
     _direction = saved?.direction ?? defaults.direction;
     _singleFirstPage = saved?.singleFirstPage ?? defaults.singleFirstPage;
@@ -458,9 +464,11 @@ class ReaderSession {
     final store = progress;
     if (b == null || f == null || store == null) return;
     store.update(
-      b.path,
+      progressKey(b.path),
       BookProgress(
         pagePath: b.pages[f.first].path,
+        pageIndex: f.first,
+        pageCount: b.pages.length,
         finished: (lastVisible ?? f.last) >= b.pages.length - 1,
         mode: _mode,
         direction: _direction,
@@ -471,6 +479,8 @@ class ReaderSession {
 }
 
 bool _never(int _) => false;
+
+String _identity(String path) => path;
 
 bool _listEquals(List<int> a, List<int> b) {
   if (a.length != b.length) return false;

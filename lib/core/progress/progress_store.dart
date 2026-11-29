@@ -15,6 +15,8 @@ class BookProgress {
     this.direction,
     this.singleFirstPage,
     this.updatedAt,
+    this.pageIndex,
+    this.pageCount,
   });
 
   /// [PageRef.path] of the first page on screen. Stored by name, so adding
@@ -31,6 +33,11 @@ class BookProgress {
 
   final DateTime? updatedAt;
 
+  /// Index of [pagePath] and the book's page count when saved, for showing
+  /// "page 12 / 180" without opening the book. Not used to restore.
+  final int? pageIndex;
+  final int? pageCount;
+
   Map<String, Object?> toJson() => {
     'page': pagePath,
     if (finished) 'finished': true,
@@ -38,6 +45,8 @@ class BookProgress {
     if (direction != null) 'direction': direction!.name,
     if (singleFirstPage != null) 'cover': singleFirstPage,
     if (updatedAt != null) 'updated': updatedAt!.toUtc().toIso8601String(),
+    if (pageIndex != null) 'index': pageIndex,
+    if (pageCount != null) 'count': pageCount,
   };
 
   static BookProgress? fromJson(Object? json) {
@@ -59,6 +68,8 @@ class BookProgress {
       direction: byName(ReadingDirection.values, json['direction']),
       singleFirstPage: json['cover'] is bool ? json['cover'] as bool : null,
       updatedAt: updated is String ? DateTime.tryParse(updated) : null,
+      pageIndex: json['index'] is int ? json['index'] as int : null,
+      pageCount: json['count'] is int ? json['count'] as int : null,
     );
   }
 }
@@ -126,6 +137,8 @@ class ProgressStore {
       direction: progress.direction,
       singleFirstPage: progress.singleFirstPage,
       updatedAt: progress.updatedAt ?? DateTime.now(),
+      pageIndex: progress.pageIndex,
+      pageCount: progress.pageCount,
     );
     while (_books.length > maxBooks) {
       _books.remove(_books.keys.first); // oldest
