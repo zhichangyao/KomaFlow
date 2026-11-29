@@ -1,3 +1,5 @@
+<p align="center"><img src="macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png" width="128" alt="KomaFlow"></p>
+
 # KomaFlow
 
 [中文](#中文) | [English](#english)
@@ -73,6 +75,7 @@ macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需�
 
 - `tool/make_test_book.swift`：生成带页码的测试书（普通页、横图对页、条漫长图）。
 - `tool/debug_client.dart`：debug 和 profile 构建会注册 VM service 钩子，可以用它截图、翻页、读取状态和帧时间统计（release 构建里没有这些钩子）。
+- `tool/make_icons.py`：从 `assets/icon/komaflow_logo.jpg` 生成 macOS 和 iOS 的 App 图标（需要 Pillow）。
 - 性能验证结果见 `docs/performance.md`：600 页的书以每秒 20 页的速度连续翻页，没有一帧超过 16 ms，内存保持不变；里面还有 ImageIO 和 Flutter 解码速度的逐格式对比。
 
 ### 代码结构
@@ -161,6 +164,7 @@ The macOS App Sandbox is off for now (no App Store release). Shipping on the App
 
 - `tool/make_test_book.swift` generates numbered test books (pages, spreads, webtoon strips).
 - `tool/debug_client.dart` drives debug / profile builds through VM service hooks: screenshots, commands, state and frame timings (absent from release builds).
+- `tool/make_icons.py` generates the macOS and iOS app icons from `assets/icon/komaflow_logo.jpg` (needs Pillow).
 - Performance results are in `docs/performance.md`: a 600-page book paged at 20 pages/s with no frame over 16 ms and flat memory, plus a per-format ImageIO vs Flutter decoding comparison.
 
 ### Layout
