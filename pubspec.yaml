@@ -21,6 +21,10 @@ dependencies:
   wakelock_plus: ^1.8.0 # keep the screen awake while auto-playing
   path_provider: ^2.1.6 # where reading progress is stored
 
+  # --- Our own plugin (phase 3): ImageIO decoding, shared macOS / iOS Swift
+  imageio_decoder:
+    path: packages/imageio_decoder
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
