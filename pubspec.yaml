@@ -1,0 +1,31 @@
+name: image_viewer
+description: "[项目名] - a manga / image reader for macOS (and iOS) built around auto-play."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # --- Pure Dart: allowed inside lib/core/ (enforced by test/core_purity_test.dart)
+  archive: ^4.7.1 # zip / cbz: reads the central directory, inflates entries on demand
+  path: ^1.9.1
+  charset: ^2.0.1 # GBK / Shift-JIS file names inside zips
+
+  # --- Flutter plugins: lib/ui/ only
+  file_selector: ^1.1.0 # open file / folder dialogs
+  desktop_drop: ^0.8.4 # drag & drop onto the window (macOS). 0.9.x needs Flutter >= 3.47.7
+  wakelock_plus: ^1.8.0 # keep the screen awake while auto-playing
+  path_provider: ^2.1.6 # where reading progress is stored
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  test: ^1.31.1 # core tests use package:test only, never flutter_test
+
+flutter:
+  uses-material-design: true

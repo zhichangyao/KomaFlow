@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  App Sandbox is OFF because this build is not distributed through the
+	  Mac App Store and needs to read any folder or archive the user opens or
+	  drags in, and to look at sibling books for "next book".
+
+	  TO SHIP ON THE APP STORE: turn the sandbox back on, add
+	  com.apple.security.files.user-selected.read-only and
+	  com.apple.security.files.bookmarks.app-scope, and persist access with
+	  security-scoped bookmarks (URL.bookmarkData(options: .withSecurityScope)
+	  + startAccessingSecurityScopedResource()) for every opened book and its
+	  parent folder. Reading progress and "next book" both depend on it.
+	-->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

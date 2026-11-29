@@ -1,0 +1,119 @@
+# [项目名]
+
+[中文](#中文) | [English](#english)
+
+---
+
+## 中文
+
+一个开源的 Mac 漫画 / 图片阅读器，核心是**自动播放**：按顺序自动翻页，播放中可以随时调整速度，并且立即生效。用 Flutter 编写，第一版发布 macOS，同时保证 iOS 可以编译运行。
+
+> 状态：开发中（第 2 阶段 MVP）。
+
+### 功能（MVP 目标）
+
+- 打开文件夹或 zip / cbz（支持拖进窗口）
+- 文件名自然排序（`1, 2, 10`）
+- 单页 / 双页显示，支持左→右和右→左两种阅读方向
+- 自动播放：空格开始/暂停；滑块或 `+` / `-` 实时调速；读到最后可以选择停止、循环或打开下一本；播放期间屏幕不休眠；窗口最小化时自动暂停
+- 条漫模式：按设定速度连续向下滚动，速度同样可以实时调
+- 记住每本书读到第几页
+- 只按显示尺寸解码当前页附近的几页，打开 500 页以上的漫画也不卡
+
+### 快捷键
+
+| 按键 | 作用 |
+|---|---|
+| ← / → | 往左 / 往右翻页（跟随阅读方向） |
+| Shift + ← / → | 只移动一页（修正双页配对） |
+| 空格 | 开始 / 暂停自动播放 |
+| `+` / `-` | 加快 / 减慢 |
+| F | 切换全屏 |
+| Esc | 退出全屏 |
+
+iOS：点屏幕左 / 中 / 右三个区域，或左右滑动。
+
+### 构建
+
+需要 Flutter 3.47.5 或更高版本，以及 Xcode。
+
+```bash
+flutter pub get
+flutter run -d macos
+```
+
+```bash
+flutter test
+```
+
+### 代码结构
+
+- `lib/core/`：纯 Dart，不依赖 Flutter。负责文件扫描、自然排序、解压、页面列表、预加载、自动播放调度、阅读进度。`test/core_purity_test.dart` 会检查这一层有没有引用 Flutter。
+- `lib/ui/`：Flutter 界面层。
+- `docs/neeview-reference.md`：参考 NeeView 整理的功能规格。
+
+### 致谢
+
+本项目的功能设计参考了 Windows 上的开源图片阅读器 [NeeView](https://github.com/neelabo/NeeView)（作者 neelabo，MIT 许可），尤其是幻灯片、双页显示、自然排序和预加载这几部分的行为。本项目只借鉴了它的设计思路和行为，没有使用它的代码。感谢 NeeView 的作者和贡献者。
+
+### 许可
+
+[MIT](LICENSE) © 2026 zhichangyao
+
+---
+
+## English
+
+An open-source manga / image reader for macOS built around **auto-play**: pages turn by themselves, and you can change the speed while it plays, with the change taking effect right away. Written in Flutter; the first release targets macOS, and iOS is kept building and running from day one.
+
+> Status: in development (phase 2, MVP).
+
+### Features (MVP goals)
+
+- Open a folder or a zip / cbz file (drag and drop onto the window works too)
+- Natural file-name sorting (`1, 2, 10`)
+- Single-page and two-page (spread) view, left-to-right or right-to-left
+- Auto-play: Space to start/pause; slider or `+` / `-` to change speed live; at the last page stop, loop, or open the next book; the screen stays awake while playing; pauses when the window is minimized
+- Webtoon mode: continuous scrolling at a set speed, also adjustable live
+- Remembers the page you were on in every book
+- Decodes only the pages near the current one, at display size, so 500+ page books stay smooth
+
+### Keys
+
+| Key | Action |
+|---|---|
+| ← / → | Turn the page left / right (follows reading direction) |
+| Shift + ← / → | Move by a single page (fix spread pairing) |
+| Space | Start / pause auto-play |
+| `+` / `-` | Faster / slower |
+| F | Toggle full screen |
+| Esc | Leave full screen |
+
+iOS: tap the left / center / right third of the screen, or swipe left / right.
+
+### Build
+
+Requires Flutter 3.47.5 or later and Xcode.
+
+```bash
+flutter pub get
+flutter run -d macos
+```
+
+```bash
+flutter test
+```
+
+### Layout
+
+- `lib/core/`: pure Dart, no Flutter imports. File scanning, natural sort, archive reading, page list, preloading, auto-play scheduling, reading progress. `test/core_purity_test.dart` enforces this.
+- `lib/ui/`: the Flutter UI.
+- `docs/neeview-reference.md`: the behavior spec written from studying NeeView.
+
+### Acknowledgements
+
+The feature design of this project is based on [NeeView](https://github.com/neelabo/NeeView), an open-source image viewer for Windows by neelabo (MIT License), especially its slideshow, two-page view, natural sorting and preloading behavior. Only ideas and behavior were borrowed; no NeeView code is used. Many thanks to NeeView's author and contributors.
+
+### License
+
+[MIT](LICENSE) © 2026 zhichangyao
