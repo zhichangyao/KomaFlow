@@ -264,6 +264,15 @@ void main() {
       expect(s.jumpToken, isNot(token));
     });
 
+    test('preload covers every visible page of the strip', () async {
+      final s = newSession();
+      await s.open(FakeBook('/a', 20));
+      s.setMode(ViewMode.webtoon);
+      s.webtoonVisible([3, 4, 5]);
+      expect(s.visiblePages, [3, 4, 5]);
+      expect(s.preloadPlan(ahead: 2, behind: 1), [3, 4, 5, 6, 7, 2]);
+    });
+
     test('reaching the end stops (default) or loops', () async {
       final s = newSession();
       await s.open(FakeBook('/a', 3));

@@ -21,7 +21,7 @@ const viewModeLabels = {
 };
 
 /// View modes offered in the UI.
-const offeredModes = [ViewMode.single, ViewMode.double];
+const offeredModes = ViewMode.values;
 
 /// Bottom bar: auto-play (play/pause, live speed, end action) and
 /// navigation / view settings.
@@ -155,86 +155,90 @@ class ControlBar extends StatelessWidget {
         ? '${frame.first + 1}-${frame.last + 1} / $count'
         : '${frame.first + 1} / $count';
 
-    return Row(
-      children: [
+    final navigation = <Widget>[
+      IconButton(
+        tooltip: '打开（⌘O）',
+        onPressed: onOpen,
+        icon: const Icon(Icons.folder_open),
+      ),
+      IconButton(
+        tooltip: '往左翻（←）',
+        onPressed: frame == null ? null : () => session.screenSide(left: true),
+        icon: const Icon(Icons.chevron_left),
+      ),
+      Expanded(
+        child: count > 1 && frame != null
+            ? Directionality(
+                // The slider runs in reading direction, like NeeView's.
+                textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                child: Slider(
+                  value: frame.first.toDouble(),
+                  min: 0,
+                  max: (count - 1).toDouble(),
+                  divisions: count - 1,
+                  label: '${frame.first + 1}',
+                  onChanged: (v) => session.goToPage(v.round()),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
+      IconButton(
+        tooltip: '往右翻（→）',
+        onPressed: frame == null ? null : () => session.screenSide(left: false),
+        icon: const Icon(Icons.chevron_right),
+      ),
+      SizedBox(
+        width: 96,
+        child: Text(
+          pageLabel,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()]),
+        ),
+      ),
+    ];
+    final view = <Widget>[
+      _ModeButtons(controller: controller, compact: narrow),
+      IconButton(
+        tooltip: rtl ? '阅读方向：右→左（点击切换）' : '阅读方向：左→右（点击切换）',
+        onPressed: () => session.setDirection(session.direction.flipped),
+        icon: Icon(
+          rtl
+              ? Icons.format_textdirection_r_to_l
+              : Icons.format_textdirection_l_to_r,
+        ),
+      ),
+      if (session.mode == ViewMode.double)
         IconButton(
-          tooltip: '打开（⌘O）',
-          onPressed: onOpen,
-          icon: const Icon(Icons.folder_open),
+          tooltip: session.singleFirstPage ? '首页单独显示：开' : '首页单独显示：关',
+          isSelected: session.singleFirstPage,
+          onPressed: () => session.setSingleFirstPage(!session.singleFirstPage),
+          icon: const Icon(Icons.book_outlined),
+          selectedIcon: const Icon(Icons.book),
         ),
-        IconButton(
-          tooltip: '往左翻（←）',
-          onPressed: frame == null
-              ? null
-              : () => session.screenSide(left: true),
-          icon: const Icon(Icons.chevron_left),
+      IconButton(
+        tooltip: '设置',
+        onPressed: onSettings,
+        icon: const Icon(Icons.tune),
+      ),
+      IconButton(
+        tooltip: window.isFullScreen ? '退出全屏（Esc）' : '全屏（F）',
+        onPressed: window.toggle,
+        icon: Icon(
+          window.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
         ),
-        Expanded(
-          child: count > 1 && frame != null
-              ? Directionality(
-                  // The slider runs in reading direction, like NeeView's.
-                  textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-                  child: Slider(
-                    value: frame.first.toDouble(),
-                    min: 0,
-                    max: (count - 1).toDouble(),
-                    divisions: count - 1,
-                    label: '${frame.first + 1}',
-                    onChanged: (v) => session.goToPage(v.round()),
-                  ),
-                )
-              : const SizedBox.shrink(),
-        ),
-        IconButton(
-          tooltip: '往右翻（→）',
-          onPressed: frame == null
-              ? null
-              : () => session.screenSide(left: false),
-          icon: const Icon(Icons.chevron_right),
-        ),
-        SizedBox(
-          width: 96,
-          child: Text(
-            pageLabel,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontFeatures: [FontFeature.tabularFigures()],
-            ),
-          ),
-        ),
-        _ModeButtons(controller: controller, compact: narrow),
-        IconButton(
-          tooltip: rtl ? '阅读方向：右→左（点击切换）' : '阅读方向：左→右（点击切换）',
-          onPressed: () => session.setDirection(session.direction.flipped),
-          icon: Icon(
-            rtl
-                ? Icons.format_textdirection_r_to_l
-                : Icons.format_textdirection_l_to_r,
-          ),
-        ),
-        if (session.mode == ViewMode.double)
-          IconButton(
-            tooltip: session.singleFirstPage ? '首页单独显示：开' : '首页单独显示：关',
-            isSelected: session.singleFirstPage,
-            onPressed: () =>
-                session.setSingleFirstPage(!session.singleFirstPage),
-            icon: const Icon(Icons.book_outlined),
-            selectedIcon: const Icon(Icons.book),
-          ),
-        IconButton(
-          tooltip: '设置',
-          onPressed: onSettings,
-          icon: const Icon(Icons.tune),
-        ),
-        IconButton(
-          tooltip: window.isFullScreen ? '退出全屏（Esc）' : '全屏（F）',
-          onPressed: window.toggle,
-          icon: Icon(
-            window.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
-          ),
-        ),
-      ],
-    );
+      ),
+    ];
+    // Phones: navigation on one line, view settings centered below it.
+    if (narrow) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(children: navigation),
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: view),
+        ],
+      );
+    }
+    return Row(children: [...navigation, ...view]);
   }
 }
 

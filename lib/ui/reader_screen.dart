@@ -8,11 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/layout/view_mode.dart';
 import '../core/reader/reader_session.dart';
 import 'debug/debug_hooks.dart';
 import 'platform/window_control.dart';
 import 'reader_controller.dart';
 import 'views/paged_view.dart';
+import 'views/webtoon_view.dart';
 import 'widgets/control_bar.dart';
 import 'widgets/play_progress.dart';
 import 'widgets/settings_sheet.dart';
@@ -298,6 +300,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 onOpenArchive: _openArchive,
               );
             }
+            if (_session.mode == ViewMode.webtoon) {
+              return WebtoonView(controller: _c, onCenterTap: _toggleOverlay);
+            }
             return PagedView(controller: _c, onCenterTap: _toggleOverlay);
           },
         );
@@ -358,9 +363,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
           _scheduleHide();
         },
         child: IgnorePointer(
-          ignoring: !_overlay,
+          ignoring: !_overlay || _session.book == null,
           child: AnimatedOpacity(
-            opacity: _overlay ? 1 : 0,
+            // No book yet: the empty screen has its own open buttons.
+            opacity: _overlay && _session.book != null ? 1 : 0,
             duration: const Duration(milliseconds: 200),
             child: ControlBar(
               controller: _c,

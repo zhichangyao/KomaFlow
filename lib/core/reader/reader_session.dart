@@ -95,6 +95,21 @@ class ReaderSession {
   /// What is on screen (in webtoon mode: the first visible page).
   PageFrame? get frame => _frame;
 
+  /// Pages on screen: the frame's pages, or in webtoon mode every page the
+  /// strip currently shows.
+  List<int> get visiblePages {
+    final f = _frame;
+    if (f == null) return const [];
+    if (_mode == ViewMode.webtoon &&
+        _webtoonVisible.isNotEmpty &&
+        _webtoonVisible.first == f.first) {
+      return _webtoonVisible;
+    }
+    return f.indices;
+  }
+
+  List<int> _webtoonVisible = const [];
+
   /// +1 if the reader last moved towards the end of the book, else -1.
   int get travel => _travel;
 
@@ -140,6 +155,7 @@ class ReaderSession {
     _rebuildBuilder();
     _travel = 1;
     _frame = null; // a new book always counts as a page change
+    _webtoonVisible = const [];
     _setFrame(_frames.frameAt(startPageIndex(saved, book.pages)));
     if (old != null && !identical(old, book)) await old.close();
   }
@@ -295,8 +311,13 @@ class ReaderSession {
   /// Webtoon mode: the pages now visible in the strip, top to bottom.
   void webtoonVisible(List<int> indices) {
     if (_book == null || indices.isEmpty) return;
+    final changedSet = !_listEquals(indices, _webtoonVisible);
+    _webtoonVisible = List.unmodifiable(indices);
     final top = indices.first;
-    if (_frame?.first == top) return;
+    if (_frame?.first == top) {
+      if (changedSet) _notify(); // preload window follows the visible pages
+      return;
+    }
     _travel = top >= (_frame?.first ?? 0) ? 1 : -1;
     _frame = _frames.frameAt(top);
     _saveProgress(lastVisible: indices.last);
@@ -322,7 +343,7 @@ class ReaderSession {
     final f = _frame;
     if (f == null || _book == null) return const [];
     return preloadOrder(
-      visible: f.indices,
+      visible: visiblePages,
       pageCount: pageCount,
       travel: _travel,
       ahead: ahead,
@@ -450,3 +471,11 @@ class ReaderSession {
 }
 
 bool _never(int _) => false;
+
+bool _listEquals(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
+}
