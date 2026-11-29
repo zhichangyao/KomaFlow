@@ -52,7 +52,8 @@ void installDebugHooks(
         'no boundary or path',
       );
     }
-    final image = await boundary.toImage(pixelRatio: 1);
+    final ratio = double.tryParse(params['ratio'] ?? '') ?? 1;
+    final image = await boundary.toImage(pixelRatio: ratio);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     await File(path).writeAsBytes(png!.buffer.asUint8List());
@@ -86,6 +87,8 @@ void installDebugHooks(
         await Future<void>.delayed(const Duration(milliseconds: 800));
       case 'open':
         await controller.openPath(params['path']!);
+      case 'overlay':
+        debugShowOverlay?.call();
       case 'fill':
         controller.toggleWebtoonFillWidth();
       case 'state':
@@ -187,6 +190,9 @@ void debugLogEvent(String event) {
   debugEvents.add(event);
   if (debugEvents.length > 20) debugEvents.removeAt(0);
 }
+
+/// Set by the reader screen: shows the control bars (for screenshots).
+VoidCallback? debugShowOverlay;
 
 /// Timestamped marks (same clock as frame timings) to line hitches up with
 /// what the app was doing.

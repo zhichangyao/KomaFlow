@@ -85,6 +85,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     super.initState();
     _c.addListener(_onControllerChanged);
     installDebugHooks(_boundary, _c, widget.window);
+    if (!kReleaseMode) debugShowOverlay = _showOverlay;
     // Minimized, hidden or in the background: pause, no auto-resume (Q4).
     _lifecycle = AppLifecycleListener(
       onHide: _c.pauseForBackground,
