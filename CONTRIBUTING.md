@@ -44,7 +44,7 @@ Start from a clean `build/macos`: incremental release builds can leave `App.fram
 tool/make_dmg.sh
 ```
 
-builds `dist/KomaFlow-<version>.dmg` (the app plus a shortcut to Applications) and its `.sha256` checksum from a clean release build; attach both to the GitHub release. The version comes from `pubspec.yaml`. Without a certificate the app keeps its ad-hoc signature and users confirm the first launch (see the README). With an Apple Developer ID, set `DEVELOPER_ID` (and `NOTARY_PROFILE` for notarization); see the comments in the script.
+builds `dist/KomaFlow-<version>.dmg` (the app plus a shortcut to Applications) and its `.sha256` checksum; attach both to the GitHub release. It builds the committed code (`git archive HEAD`) in `/tmp/komaflow-release`, strips the executable's debug symbol map, and stops if any path from your home directory is left in the app, so commit before packaging. The version comes from `pubspec.yaml`. Without a certificate the app keeps its ad-hoc signature and users confirm the first launch (see the README). With an Apple Developer ID, set `DEVELOPER_ID` (and `NOTARY_PROFILE` for notarization); see the comments in the script.
 
 The macOS App Sandbox is turned off because the app is not distributed through the App Store. Turning it on would need security-scoped bookmarks for the books the user opens; see the notes in `macos/Runner/*.entitlements`.
 
