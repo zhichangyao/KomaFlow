@@ -4,6 +4,7 @@ import '../../core/layout/page_frames.dart';
 import '../../core/layout/view_mode.dart';
 import '../../core/playback/playback_settings.dart';
 import '../../core/settings/app_settings.dart';
+import '../app.dart' show appTitle, appVersion;
 import '../reader_controller.dart';
 import 'control_bar.dart';
 
@@ -128,6 +129,15 @@ class _SettingsDialog extends StatelessWidget {
                 ),
                 const _Section('快捷键'),
                 const _Shortcuts(),
+                const _Section('关于'),
+                ListTile(
+                  title: const Text('开源许可'),
+                  subtitle: const Text(
+                    '$appTitle $appVersion · MIT 许可 · 用到的开源库和它们的许可',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showAppLicenses(context),
+                ),
               ],
             ),
           ),
@@ -142,6 +152,21 @@ class _SettingsDialog extends StatelessWidget {
     );
   }
 }
+
+/// Flutter's license page: the app's own license and the licenses of every
+/// package and engine component it is built from (collected at build time).
+void showAppLicenses(BuildContext context) => showLicensePage(
+  context: context,
+  applicationName: appTitle,
+  applicationVersion: appVersion,
+  applicationIcon: const Padding(
+    padding: EdgeInsets.all(12),
+    child: Icon(Icons.auto_stories, size: 48),
+  ),
+  applicationLegalese:
+      '© 2026 zhichangyao · MIT License\n'
+      'Behavior modeled on NeeView by neelabo (MIT); no NeeView code is used.',
+);
 
 class _Section extends StatelessWidget {
   const _Section(this.title);

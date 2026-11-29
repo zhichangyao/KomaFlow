@@ -17,6 +17,9 @@ import 'reader_screen.dart';
 
 const appTitle = 'KomaFlow';
 
+/// Same as `version` in pubspec.yaml (checked by test/ui/settings_test.dart).
+const appVersion = '0.1.0';
+
 class KomaFlowApp extends StatefulWidget {
   const KomaFlowApp({super.key, this.initialPath});
 
