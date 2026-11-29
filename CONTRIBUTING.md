@@ -17,6 +17,8 @@ Please don't attach copyrighted comics. A few test pages made with `tool/make_te
 You need [Flutter](https://docs.flutter.dev/get-started/install/macos) 3.47.5 or later and Xcode.
 
 ```bash
+git clone https://github.com/zhichangyao/KomaFlow.git
+cd KomaFlow
 flutter pub get
 flutter run -d macos          # debug build
 flutter test                  # unit and widget tests
@@ -35,6 +37,14 @@ codesign --verify --deep --strict build/macos/Build/Products/Release/KomaFlow.ap
 ```
 
 Start from a clean `build/macos`: incremental release builds can leave `App.framework` changed after the app was signed, which breaks the signature check.
+
+### Installer
+
+```bash
+tool/make_dmg.sh
+```
+
+builds `dist/KomaFlow-<version>.dmg` (the app plus a shortcut to Applications) and its `.sha256` checksum from a clean release build; attach both to the GitHub release. The version comes from `pubspec.yaml`. Without a certificate the app keeps its ad-hoc signature and users confirm the first launch (see the README). With an Apple Developer ID, set `DEVELOPER_ID` (and `NOTARY_PROFILE` for notarization); see the comments in the script.
 
 The macOS App Sandbox is turned off because the app is not distributed through the App Store. Turning it on would need security-scoped bookmarks for the books the user opens; see the notes in `macos/Runner/*.entitlements`.
 
@@ -61,6 +71,7 @@ The macOS App Sandbox is turned off because the app is not distributed through t
 
 ## Development tools
 
+- `tool/make_dmg.sh` builds the macOS installer (see [Installer](#installer)).
 - `tool/make_test_book.swift` generates numbered test books (pages, wide spreads, webtoon strips):
   `swift tool/make_test_book.swift /tmp/books/Test 200 --wide-every 7`
 - `tool/debug_client.dart` drives debug and profile builds through VM service hooks (`lib/ui/debug/debug_hooks.dart`): screenshots, reader commands, state, decoder benchmarks and frame-pacing statistics. The hooks are not compiled into release builds.

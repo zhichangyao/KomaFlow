@@ -22,6 +22,7 @@ First version, under the PolyForm Noncommercial License 1.0.0.
 - Screen stays awake during playback; playback pauses when the window is minimized or hidden.
 - Display-size decoding of only the pages near the current one, for smooth reading of large books.
 - iOS: bookshelf of the app's folder (visible in the Files app), import, tap zones and swipes.
+- macOS installer (`KomaFlow-0.1.0.dmg`) for Apple silicon and Intel Macs, built by `tool/make_dmg.sh`.
 - Settings › 关于 › 开源许可: the app's version and license, and the licenses of all libraries it is built from.
 
 [Unreleased]: https://github.com/zhichangyao/KomaFlow/compare/v0.1.0...HEAD

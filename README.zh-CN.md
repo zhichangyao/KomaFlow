@@ -16,7 +16,7 @@
 
 <p align="center"><a href="README.md">English</a> | <b>简体中文</b></p>
 
-KomaFlow 像放幻灯片一样看漫画：按顺序自动翻页，条漫则自动往下滚动，播放中可以随时调速。支持文件夹和 zip / cbz，记住每本书读到哪里，几百页的书也一样流畅。名字里的コマ（koma）是日语的漫画分格，flow 是流动。
+KomaFlow 像放幻灯片一样看漫画：按顺序自动翻页，条漫则自动往下滚动，播放中可以随时调速。支持`文件夹`和 `zip` / `cbz`，记住每本书读到哪里，几百页的书也一样流畅。名字里的コマ（koma）是日语的漫画分格，flow 是流动。
 
 ![双页显示和控制栏](docs/images/two-page.png)
 
@@ -37,20 +37,15 @@ KomaFlow 像放幻灯片一样看漫画：按顺序自动翻页，条漫则自�
 
 ## 系统要求
 
-- macOS 12 或更高版本（iOS 版需要 iOS 15 或更高）。
-- 自己编译需要 [Flutter](https://docs.flutter.dev/get-started/install/macos) 3.47.5 或更高版本，以及 Xcode。
+macOS 12 或更高版本，Apple 芯片和 Intel 芯片的 Mac 都可以。
 
 ## 安装
 
-暂时没有编译好的安装包，需要从源码编译：
+1. 从 [Releases](https://github.com/zhichangyao/KomaFlow/releases/latest) 下载 `KomaFlow-<版本号>.dmg`。
+2. 打开它，把 **KomaFlow** 拖到 **Applications（应用程序）** 上。
+3. 打开 KomaFlow。第一次打开时 macOS 会提示无法验证这个 App，因为 KomaFlow 还没有用 Apple 开发者证书签名。点 **完成**，打开 **系统设置 › 隐私与安全性**，往下找到关于 KomaFlow 的提示，点 **仍要打开** 并确认。只需要做一次。（macOS 12：**系统偏好设置 › 安全性与隐私 › 通用**。）
 
-```bash
-git clone https://github.com/zhichangyao/KomaFlow.git
-cd KomaFlow
-flutter pub get
-flutter build macos --release
-cp -R build/macos/Build/Products/Release/KomaFlow.app /Applications/
-```
+想自己编译，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 使用
 
@@ -79,7 +74,7 @@ cp -R build/macos/Build/Products/Release/KomaFlow.app /Applications/
 
 ### iOS
 
-App 有自己的文件夹，在“文件”App 里显示为 **我的 iPhone › KomaFlow**。把 zip / cbz 或漫画文件夹放进去（用“文件”App、AirDrop 或 Mac 上的访达都可以），书架上就会出现；也可以在书架上点“导入 zip / cbz”。点屏幕左 / 中 / 右三个区域或左右滑动来翻页。
+没有 App Store 版本；要在 iPhone 或 iPad（iOS 15 或更高）上用，需要用 Xcode 自己编译（见 [CONTRIBUTING.md](CONTRIBUTING.md)）。App 有自己的文件夹，在“文件”App 里显示为 **我的 iPhone › KomaFlow**。把 zip / cbz 或漫画文件夹放进去（用“文件”App、AirDrop 或 Mac 上的访达都可以），书架上就会出现；也可以在书架上点“导入 zip / cbz”。点屏幕左 / 中 / 右三个区域或左右滑动来翻页。
 
 ## 已知限制
 

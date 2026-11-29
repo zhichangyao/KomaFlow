@@ -39,20 +39,15 @@ KomaFlow plays a comic like a slideshow: it turns the pages in order, or scrolls
 
 ## Requirements
 
-- macOS 12 or later (iOS 15 or later for the iOS build).
-- To build: [Flutter](https://docs.flutter.dev/get-started/install/macos) 3.47.5 or later and Xcode.
+macOS 12 or later, on Apple silicon or Intel.
 
 ## Installation
 
-There are no prebuilt releases yet. Build it from source:
+1. Download `KomaFlow-<version>.dmg` from [Releases](https://github.com/zhichangyao/KomaFlow/releases/latest).
+2. Open it and drag **KomaFlow** onto **Applications**.
+3. Open KomaFlow. The first time, macOS says it cannot verify the app, because KomaFlow is not signed with an Apple Developer ID yet. Click **Done**, open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to the message about KomaFlow, then confirm. This is needed only once. (On macOS 12: **System Preferences › Security & Privacy › General**.)
 
-```bash
-git clone https://github.com/zhichangyao/KomaFlow.git
-cd KomaFlow
-flutter pub get
-flutter build macos --release
-cp -R build/macos/Build/Products/Release/KomaFlow.app /Applications/
-```
+To build KomaFlow yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Usage
 
@@ -81,7 +76,7 @@ You can also open a book from the terminal:
 
 ### iOS
 
-The app has its own folder, shown in the Files app as **On My iPhone › KomaFlow**. Put zip / cbz files or comic folders there (Files, AirDrop, or Finder on a Mac) and they appear on the bookshelf, or use the import button (导入 zip / cbz) on the shelf. Tap the left / middle / right of the screen or swipe to turn pages.
+There is no App Store version; to run KomaFlow on an iPhone or iPad (iOS 15 or later), build it with Xcode (see [CONTRIBUTING.md](CONTRIBUTING.md)). The app has its own folder, shown in the Files app as **On My iPhone › KomaFlow**. Put zip / cbz files or comic folders there (Files, AirDrop, or Finder on a Mac) and they appear on the bookshelf, or use the import button (导入 zip / cbz) on the shelf. Tap the left / middle / right of the screen or swipe to turn pages.
 
 ## Known limitations
 
