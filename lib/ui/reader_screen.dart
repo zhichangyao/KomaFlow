@@ -17,6 +17,7 @@ import 'reader_controller.dart';
 import 'shelf/shelf_view.dart';
 import 'views/paged_view.dart';
 import 'views/webtoon_view.dart';
+import 'webtoon_fill.dart';
 import 'widgets/control_bar.dart';
 import 'widgets/play_progress.dart';
 import 'widgets/settings_sheet.dart';
@@ -74,6 +75,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   String? _noticeText;
   Timer? _noticeTimer;
 
+  late final _fill = WebtoonFillToggle(_c, widget.window);
+
   ReaderController get _c => widget.controller;
   ReaderSession get _session => _c.session;
 
@@ -95,6 +98,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _c.removeListener(_onControllerChanged);
     _lifecycle.dispose();
     widget.window.onMinimized = null;
+    _fill.dispose();
     _hideTimer?.cancel();
     _noticeTimer?.cancel();
     _focus.dispose();
@@ -274,7 +278,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         !repeat &&
         !keys.isMetaPressed &&
         _session.mode == ViewMode.webtoon) {
-      _c.toggleWebtoonFillWidth(); // Q13
+      unawaited(_fill.toggle()); // Q13: fill width + full screen
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyF && !repeat && !keys.isMetaPressed) {
@@ -451,6 +455,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               onOpen: _openMenu,
               openIsShelf: _c.libraryDir != null,
               onSettings: _openSettings,
+              onToggleFill: () => unawaited(_fill.toggle()),
             ),
           ),
         ),

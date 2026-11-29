@@ -33,6 +33,7 @@ class ControlBar extends StatelessWidget {
     required this.onOpen,
     this.openIsShelf = false,
     required this.onSettings,
+    required this.onToggleFill,
   });
 
   final ReaderController controller;
@@ -42,6 +43,9 @@ class ControlBar extends StatelessWidget {
   /// iOS: the open button goes back to the bookshelf.
   final bool openIsShelf;
   final VoidCallback onSettings;
+
+  /// Webtoon "fill width" (also enters full screen, Q13).
+  final VoidCallback onToggleFill;
 
   @override
   Widget build(BuildContext context) {
@@ -216,9 +220,9 @@ class ControlBar extends StatelessWidget {
       ),
       if (session.mode == ViewMode.webtoon)
         IconButton(
-          tooltip: controller.webtoonFillWidth ? '恢复默认宽度（W）' : '铺满宽度（W）',
+          tooltip: controller.webtoonFillWidth ? '恢复默认宽度（W）' : '铺满宽度并全屏（W）',
           isSelected: controller.webtoonFillWidth,
-          onPressed: controller.toggleWebtoonFillWidth,
+          onPressed: onToggleFill,
           icon: const Icon(Icons.width_normal),
           selectedIcon: const Icon(Icons.width_full),
         ),

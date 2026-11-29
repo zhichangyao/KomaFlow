@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../webtoon_fill.dart' show FullScreenControl;
+
 /// Full screen on macOS (native window, see MainFlutterWindow.swift) and iOS
 /// (hides the status bar / home indicator).
-class WindowControl extends ChangeNotifier {
+class WindowControl extends ChangeNotifier implements FullScreenControl {
   WindowControl() {
     if (_isMac) {
       _channel.setMethodCallHandler((call) async {
@@ -28,10 +30,12 @@ class WindowControl extends ChangeNotifier {
   VoidCallback? onMinimized;
 
   bool _fullScreen = false;
+  @override
   bool get isFullScreen => _fullScreen;
 
   Future<void> toggle() => setFullScreen(!_fullScreen);
 
+  @override
   Future<void> setFullScreen(bool value) async {
     if (_isMac) {
       // The state is updated by the fullScreenChanged callback once the
