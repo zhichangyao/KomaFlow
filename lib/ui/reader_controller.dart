@@ -15,6 +15,7 @@ import '../core/playback/playback_settings.dart';
 import '../core/preload/page_loader.dart';
 import '../core/reader/reader_session.dart';
 import '../core/settings/app_settings.dart';
+import 'debug/debug_hooks.dart' show debugMark;
 import 'page_decoder.dart';
 import 'page_image.dart';
 
@@ -175,6 +176,7 @@ class ReaderController extends ChangeNotifier {
       maxCost: _maxDecodedBytes,
     );
     loader.onChanged = (index) {
+      debugMark('page $index ${loader[index] != null ? 'ready' : 'released'}');
       if (identical(loader, _loader)) _maybeDropStale();
       session.pageReady(index);
     };

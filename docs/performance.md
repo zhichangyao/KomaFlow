@@ -51,6 +51,26 @@ dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=burst:1
 dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=state
 ```
 
+## 条漫自动滚动的帧节奏（2026-11-29）
+
+这台 Mac（M1 Pro，ProMotion）的屏幕是 **120 Hz**，每帧预算只有 8.3 ms，上面表里按 16 ms 统计其实偏宽。现在 `state` 里的 `frames` 会读取屏幕实际刷新率，另外给出：
+
+- `overBudget`：build 或 raster 超过一帧预算的帧数；
+- `droppedFrames` / `gapHistogram`：相邻两帧之间隔了几个刷新周期（一直在动画时，隔 n 个周期就是掉了 n − 1 帧）；
+- `hitches`：每次掉帧的时间点，以及前后 100 ms 内的标记（比如某一页解码完成）。
+
+调试命令 `speed:<px>` 可以直接设置条漫滚动速度。
+
+测试：40 页 800×4000 的条漫（JPEG 和 PNG 各一份），100 px/秒和 600 px/秒，每次 30–60 秒。
+
+| 情况 | 结果 |
+|---|---|
+| 窗口在**前台**，100 px/秒，60 秒 | 7616 帧里 7594 帧准时；去掉测量工具自己造成的停顿后，大约每分钟 1 次掉 2–3 帧，发生在 macOS 提交画面（`FlutterCompositorPresentLayers`）里，不在 App 的代码里 |
+| 窗口在**后台**（被别的窗口挡住） | 约 8% 的帧会晚到：macOS 会降低被遮挡窗口的 vsync 频率和线程优先级。**测帧节奏时窗口必须在前台** |
+| PNG 页（走 ImageIO） | 解码完成时主线程上没有明显的尖峰 |
+
+注意：每次用 `getVMTimeline` 抓取 timeline 时，App 会卡 20–25 ms（VM 要锁住 timeline 缓冲区），所以 timeline 抓得越频繁，看到的掉帧越多。只统计帧节奏时不要开 timeline。
+
 ## 解码器对比（第 3 阶段：ImageIO 插件 vs Flutter 自带解码器）
 
 同样的环境（profile 构建，解码目标是 1600×1200 物理像素），每个文件解码 10 次，取中位数。“ImageIO”这一列包括原生解码、转成 RGBA、经过平台通道传回来、生成 `ui.Image` 的全部时间。

@@ -123,6 +123,8 @@ void installDebugHooks(
           );
         } else if (cmd.startsWith('page:')) {
           s.goToPage(int.parse(cmd.substring(5)));
+        } else if (cmd.startsWith('speed:')) {
+          controller.setScrollSpeed(double.parse(cmd.substring(6)));
         } else if (cmd.startsWith('interval:')) {
           controller.setInterval(
             Duration(milliseconds: int.parse(cmd.substring(9))),
@@ -178,6 +180,16 @@ void debugLogEvent(String event) {
   if (kReleaseMode) return;
   debugEvents.add(event);
   if (debugEvents.length > 20) debugEvents.removeAt(0);
+}
+
+/// Timestamped marks (same clock as frame timings) to line hitches up with
+/// what the app was doing.
+final _marks = <(int, String)>[];
+
+void debugMark(String label) {
+  if (kReleaseMode) return;
+  _marks.add((developer.Timeline.now, label));
+  if (_marks.length > 200) _marks.removeAt(0);
 }
 
 void debugLogKey(Object event) {
@@ -282,8 +294,56 @@ Map<String, Object> _frameStats() {
       )
       .length;
   String f(double v) => v.toStringAsFixed(1);
+
+  // Frame pacing against the display's real refresh rate (120 Hz on
+  // ProMotion Macs): while something animates every frame, a gap of n
+  // refresh periods between two frames means n - 1 frames were dropped.
+  final hz =
+      WidgetsBinding.instance.platformDispatcher.displays.firstOrNull
+          ?.refreshRate ??
+      60;
+  final period = Duration.microsecondsPerSecond / hz;
+  final overBudget = _timings
+      .where(
+        (t) =>
+            t.buildDuration.inMicroseconds > period ||
+            t.rasterDuration.inMicroseconds > period,
+      )
+      .length;
+  final starts =
+      _timings
+          .map((t) => t.timestampInMicroseconds(ui.FramePhase.vsyncStart))
+          .toList()
+        ..sort();
+  var dropped = 0;
+  final gaps = <int, int>{};
+  final hitches = <String>[];
+  for (var i = 1; i < starts.length; i++) {
+    final n = ((starts[i] - starts[i - 1]) / period).round();
+    if (n > 10) continue; // idle, nothing was animating
+    gaps[n] = (gaps[n] ?? 0) + 1;
+    if (n >= 2) {
+      dropped += n - 1;
+      if (hitches.length < 20) {
+        final at = (starts[i - 1] - starts.first) / 1e6;
+        // Marks from 100 ms before the gap to its end.
+        final near = [
+          for (final (t, label) in _marks)
+            if (t >= starts[i - 1] - 100000 && t <= starts[i]) label,
+        ];
+        hitches.add('${at.toStringAsFixed(2)}s: ${n - 1} dropped $near');
+      }
+    }
+  }
+  final slowest = [..._timings]
+    ..sort(
+      (a, b) => (b.buildDuration + b.rasterDuration).compareTo(
+        a.buildDuration + a.rasterDuration,
+      ),
+    );
   return {
     'count': _timings.length,
+    'hz': hz.round(),
     'buildP50': f(pct(build, .5)),
     'buildP99': f(pct(build, .99)),
     'buildMax': f(build.last),
@@ -291,5 +351,19 @@ Map<String, Object> _frameStats() {
     'rasterP99': f(pct(raster, .99)),
     'rasterMax': f(raster.last),
     'over16ms': over,
+    'overBudget': overBudget,
+    'droppedFrames': dropped,
+    'gapHistogram': {for (final e in gaps.entries) '${e.key}': e.value},
+    'hitches': hitches,
+    'marks': [
+      for (final (t, label) in _marks)
+        if (t >= starts.first)
+          '${((t - starts.first) / 1e6).toStringAsFixed(2)}s $label',
+    ],
+    'clockSkewMs': ((developer.Timeline.now - starts.last) / 1000).round(),
+    'slowest': [
+      for (final t in slowest.take(5))
+        'build ${f(ms(t.buildDuration))} raster ${f(ms(t.rasterDuration))}',
+    ],
   };
 }
