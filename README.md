@@ -8,11 +8,12 @@
 
 一个开源的 Mac 漫画 / 图片阅读器，核心是**自动播放**：按顺序自动翻页，播放中可以随时调整速度，并且立即生效。用 Flutter 编写，第一版发布 macOS，同时保证 iOS 可以编译运行。
 
-> 状态：第 2 阶段 MVP 已完成，可以在 macOS 上使用，iOS 可以编译运行。下一步是第 3 阶段：用 ImageIO 原生解码（HEIC / AVIF / JXL）。
+> 状态：第 3 阶段已完成：MVP 功能加上 ImageIO 原生解码（HEIC / AVIF / JPEG XL）。可以在 macOS 上使用，iOS 可以编译运行。
 
 ### 功能（MVP 目标）
 
 - 打开文件夹或 zip / cbz（支持拖进窗口）
+- 图片格式：JPEG、PNG、GIF、WebP、BMP，以及通过系统 ImageIO 支持的 HEIC / HEIF、AVIF、JPEG XL、TIFF（AVIF 需要 macOS 13 / iOS 16，JPEG XL 需要 macOS 14 / iOS 17）
 - 文件名自然排序（`1, 2, 10`）
 - 单页 / 双页显示，支持左→右和右→左两种阅读方向
 - 自动播放：空格开始/暂停；滑块或 `+` / `-` 实时调速；读到最后可以选择停止、循环或打开下一本；播放期间屏幕不休眠；窗口最小化时自动暂停
@@ -66,12 +67,13 @@ macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需�
 
 - `tool/make_test_book.swift`：生成带页码的测试书（普通页、横图对页、条漫长图）。
 - `tool/debug_client.dart`：debug 和 profile 构建会注册 VM service 钩子，可以用它截图、翻页、读取状态和帧时间统计（release 构建里没有这些钩子）。
-- 性能验证结果见 `docs/performance.md`：600 页的书以每秒 20 页的速度连续翻页，没有一帧超过 16 ms，内存保持不变。
+- 性能验证结果见 `docs/performance.md`：600 页的书以每秒 20 页的速度连续翻页，没有一帧超过 16 ms，内存保持不变；里面还有 ImageIO 和 Flutter 解码速度的逐格式对比。
 
 ### 代码结构
 
 - `lib/core/`：纯 Dart，不依赖 Flutter。负责文件扫描、自然排序、解压、页面列表、预加载、自动播放调度、阅读进度。`test/core_purity_test.dart` 会检查这一层有没有引用 Flutter。
-- `lib/ui/`：Flutter 界面层。
+- `lib/ui/`：Flutter 界面层。每一页用哪个解码器，由测量结果决定（`lib/ui/page_decoder.dart`）。
+- `packages/imageio_decoder/`：本项目自己的插件，用一份 Swift 代码同时支持 macOS 和 iOS（`sharedDarwinSource: true`），通过 ImageIO 按显示尺寸解码。
 - `docs/neeview-reference.md`：参考 NeeView 整理的功能规格。
 
 ### 致谢
@@ -88,11 +90,12 @@ macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需�
 
 An open-source manga / image reader for macOS built around **auto-play**: pages turn by themselves, and you can change the speed while it plays, with the change taking effect right away. Written in Flutter; the first release targets macOS, and iOS is kept building and running from day one.
 
-> Status: phase 2 MVP done: usable on macOS, builds and runs on iOS. Next is phase 3: native ImageIO decoding (HEIC / AVIF / JXL).
+> Status: phase 3 done: the MVP plus native ImageIO decoding (HEIC / AVIF / JPEG XL). Usable on macOS, builds and runs on iOS.
 
 ### Features (MVP goals)
 
 - Open a folder or a zip / cbz file (drag and drop onto the window works too)
+- Formats: JPEG, PNG, GIF, WebP, BMP, plus HEIC / HEIF, AVIF, JPEG XL and TIFF through the system's ImageIO (AVIF needs macOS 13 / iOS 16, JPEG XL macOS 14 / iOS 17)
 - Natural file-name sorting (`1, 2, 10`)
 - Single-page and two-page (spread) view, left-to-right or right-to-left
 - Auto-play: Space to start/pause; slider or `+` / `-` to change speed live; at the last page stop, loop, or open the next book; the screen stays awake while playing; pauses when the window is minimized
@@ -146,12 +149,13 @@ The macOS App Sandbox is off for now (no App Store release). Shipping on the App
 
 - `tool/make_test_book.swift` generates numbered test books (pages, spreads, webtoon strips).
 - `tool/debug_client.dart` drives debug / profile builds through VM service hooks: screenshots, commands, state and frame timings (absent from release builds).
-- Performance results are in `docs/performance.md`: a 600-page book paged at 20 pages/s with no frame over 16 ms and flat memory.
+- Performance results are in `docs/performance.md`: a 600-page book paged at 20 pages/s with no frame over 16 ms and flat memory, plus a per-format ImageIO vs Flutter decoding comparison.
 
 ### Layout
 
 - `lib/core/`: pure Dart, no Flutter imports. File scanning, natural sort, archive reading, page list, preloading, auto-play scheduling, reading progress. `test/core_purity_test.dart` enforces this.
-- `lib/ui/`: the Flutter UI.
+- `lib/ui/`: the Flutter UI. The decoder for each page is chosen from measurements (`lib/ui/page_decoder.dart`).
+- `packages/imageio_decoder/`: our own plugin, one Swift source for macOS and iOS (`sharedDarwinSource: true`), decoding through ImageIO at display size.
 - `docs/neeview-reference.md`: the behavior spec written from studying NeeView.
 
 ### Acknowledgements

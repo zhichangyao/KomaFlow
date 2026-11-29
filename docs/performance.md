@@ -50,3 +50,41 @@ dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=timings
 dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=burst:100:50
 dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=state
 ```
+
+## 解码器对比（第 3 阶段：ImageIO 插件 vs Flutter 自带解码器）
+
+同样的环境（profile 构建，解码目标是 1600×1200 物理像素），每个文件解码 10 次，取中位数。“ImageIO”这一列包括原生解码、转成 RGBA、经过平台通道传回来、生成 `ui.Image` 的全部时间。
+
+| 测试文件 | 原图尺寸 | Flutter | ImageIO | 采用 |
+|---|---|---|---|---|
+| 普通漫画页 JPEG | 1400×2000 | **7.3 ms** | 26 ms | Flutter |
+| 扫描页 JPEG | 1600×2300 | **18.5 ms** | 31 ms | Flutter |
+| 照片 JPEG | 2000×2800 | 18.6 ms | **16.5 ms** | ImageIO（可以按 2 倍降采样） |
+| 大尺寸扫描 JPEG | 4000×5600 | 60 ms | **26 ms** | ImageIO（按 4 倍降采样） |
+| 带 EXIF 旋转的 JPEG | 2000×2800 | **8.9 ms** | 27 ms | Flutter |
+| PNG | 2000×2800 | 105 ms | **86 ms** | ImageIO |
+| HEIC | 2000×2800 | 48 ms | **35 ms** | ImageIO |
+| AVIF | 2000×2800 | 77 ms | **61 ms** | ImageIO |
+| JPEG XL | 2000×2800 | 58 ms | **48 ms** | ImageIO |
+| TIFF | 2000×2800 | 29 ms | 32 ms | ImageIO（差距很小，见下文） |
+
+结论和由此得出的规则（`lib/ui/page_decoder.dart` 里的 `chooseBackend`）：
+
+- **普通漫画页的 JPEG 用 Flutter 自带解码器，它快 2–3 倍。** Flutter 用的 libjpeg-turbo 能在解码时直接按 5/8 之类的比例缩小；ImageIO 只能按 1/2、1/4、1/8 降采样。漫画页通常还不到显示尺寸的 2 倍，ImageIO 只能先解出原图再缩小，单是解码就要 20 多毫秒。
+- **原图至少是显示尺寸 2 倍的 JPEG 用 ImageIO**（按 2/4/8 倍降采样），大图快一倍多。带 EXIF 旋转的 JPEG 仍然交给 Flutter，因为降采样那条路径不处理旋转。
+- **PNG、HEIC、AVIF、JPEG XL 用 ImageIO**，都比 Flutter 快。在这台 macOS 27 上 Flutter 其实也能解 HEIC / AVIF / JXL，但不能保证每个 iOS / macOS 版本都能，所以统一交给 ImageIO。
+- TIFF 两边差不多。为了在各个系统版本上都能保证支持，用 ImageIO。
+- 如果 ImageIO 解码失败，而 Flutter 也认识这种格式（比如损坏的 JPEG 或 PNG），就再用 Flutter 试一次。
+- 降采样（`kCGImageSourceSubsampleFactor`）只对 JPEG 有效：对 PNG / HEIC / AVIF / JXL，ImageIO 会忽略它，照样返回原图，后面再缩小反而更慢，所以插件只对 JPEG 走这条路径。
+
+连续翻页（翻页规则同上，内存仍然只保留 7 页）：
+
+| 书 | 实际用的解码器 | 6.7 页/秒 | 20 页/秒 |
+|---|---|---|---|
+| 60 张 4000×5600 的 JPEG | 全部 ImageIO（55 次解码） | 0 帧超过 16 ms | 0 帧超过 16 ms |
+| 600 页普通漫画（cbz） | 全部 Flutter（55 次解码） | 0 帧超过 16 ms | 0 帧超过 16 ms |
+
+在 iPhone 模拟器（iOS 27）上，JPEG、PNG、HEIC、AVIF、JXL、TIFF 都能正确显示。手机的解码目标更大（1206×2622），所以那张 2000×2800 的 JPEG 在手机上会交给 Flutter，规则按设备自动调整。
+
+复现：打开任意一本书，然后执行
+`dart run tool/debug_client.dart <vm-url> command cmd=bench:10:/path/to/file.heic`
