@@ -4,6 +4,7 @@ import 'dart:io';
 
 import '../book/book_source.dart';
 import '../layout/page_frames.dart';
+import '../layout/view_mode.dart';
 
 /// What we remember about one book (spec §6, decision Q7).
 class BookProgress {
@@ -24,7 +25,7 @@ class BookProgress {
   final bool finished;
 
   /// Per-book view settings (null = use the app default).
-  final PageMode? mode;
+  final ViewMode? mode;
   final ReadingDirection? direction;
   final bool? singleFirstPage;
 
@@ -54,7 +55,7 @@ class BookProgress {
     return BookProgress(
       pagePath: page,
       finished: json['finished'] == true,
-      mode: byName(PageMode.values, json['mode']),
+      mode: byName(ViewMode.values, json['mode']),
       direction: byName(ReadingDirection.values, json['direction']),
       singleFirstPage: json['cover'] is bool ? json['cover'] as bool : null,
       updatedAt: updated is String ? DateTime.tryParse(updated) : null,

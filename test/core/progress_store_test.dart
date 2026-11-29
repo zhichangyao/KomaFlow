@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:image_viewer/core/book/book_source.dart';
 import 'package:image_viewer/core/layout/page_frames.dart';
+import 'package:image_viewer/core/layout/view_mode.dart';
 import 'package:image_viewer/core/progress/progress_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -31,7 +32,7 @@ void main() {
       '/books/a.cbz',
       const BookProgress(
         pagePath: 'ch1/12.jpg',
-        mode: PageMode.double,
+        mode: ViewMode.double,
         direction: ReadingDirection.rightToLeft,
         singleFirstPage: true,
       ),
@@ -46,7 +47,7 @@ void main() {
     final a = again['/books/a.cbz']!;
     expect(a.pagePath, 'ch1/12.jpg');
     expect(a.finished, isFalse);
-    expect(a.mode, PageMode.double);
+    expect(a.mode, ViewMode.double);
     expect(a.direction, ReadingDirection.rightToLeft);
     expect(a.singleFirstPage, isTrue);
     expect(a.updatedAt, isNotNull);
