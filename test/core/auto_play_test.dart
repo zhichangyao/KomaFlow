@@ -162,6 +162,29 @@ void main() {
     expect(sched().isPlaying, isFalse);
   });
 
+  test('playing again after stopping at the end turns again', () {
+    reader.lastPage = 1;
+    sched().play();
+    time.elapseSeconds(10); // page 1, then the end: stopped
+    expect(sched().isPlaying, isFalse);
+    expect(reader.turns, 2);
+    sched().play(); // same page, still on screen
+    time.elapseSeconds(5);
+    expect(reader.turns, 3);
+  });
+
+  test('keeps timing when a turn does not change the page', () {
+    final turns = <Duration>[];
+    final scheduler = AutoPlayScheduler(
+      onTurn: () => turns.add(time.now), // e.g. next book still loading
+      clock: () => time.now,
+      createTimer: time.create,
+    )..pageChanged(visible: true);
+    scheduler.play();
+    time.elapseSeconds(15);
+    expect(turns, [s(5), s(10), s(15)]);
+  });
+
   test('progress follows the current page', () {
     sched().play();
     time.elapseSeconds(2.5);

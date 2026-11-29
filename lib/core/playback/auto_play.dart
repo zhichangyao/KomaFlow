@@ -139,8 +139,13 @@ class AutoPlayScheduler {
     _timer = null;
     if (!_playing) return;
     _shownAt = null;
-    _pageVisible = false;
     onTurn();
+    // The reader may not have changed the page (a one-frame book looping, or
+    // the next book still opening). The page is still on screen, so time it
+    // again rather than waiting for a page change that never comes.
+    if (_playing && _shownAt == null && _timer == null && _pageVisible) {
+      _startTiming();
+    }
   }
 }
 
