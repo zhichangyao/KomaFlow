@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/layout/page_frames.dart';
 import '../../core/layout/view_mode.dart';
 import '../../core/playback/playback_settings.dart';
+import '../platform/window_control.dart';
 import '../reader_controller.dart';
 
 /// Debug-build-only VM service extensions for automated checks
@@ -17,7 +18,11 @@ import '../reader_controller.dart';
 ///
 /// * `ext.iv.snapshot` `path=<file.png>`: saves a PNG of the window.
 /// * `ext.iv.command` `cmd=<name>`: runs a reader command and returns state.
-void installDebugHooks(GlobalKey boundaryKey, ReaderController controller) {
+void installDebugHooks(
+  GlobalKey boundaryKey,
+  ReaderController controller,
+  WindowControl window,
+) {
   if (!kDebugMode || _installed) return;
   _installed = true;
 
@@ -59,6 +64,9 @@ void installDebugHooks(GlobalKey boundaryKey, ReaderController controller) {
         s.slower();
       case 'pause':
         s.pausePlayback();
+      case 'minimize' || 'restore':
+        await window.debugMinimize(cmd == 'minimize');
+        await Future<void>.delayed(const Duration(milliseconds: 800));
       case 'open':
         await controller.openPath(params['path']!);
       case 'state':
@@ -100,6 +108,7 @@ void installDebugHooks(GlobalKey boundaryKey, ReaderController controller) {
         'mode': s.mode.name,
         'direction': s.direction.name,
         'playing': s.isPlaying,
+        'wakelock': controller.keepsScreenAwake,
         'intervalMs': s.autoPlay.interval.inMilliseconds,
         'scrollSpeed': s.autoScroll.speed,
         'endAction': controller.settings.endAction.name,

@@ -34,6 +34,15 @@ class MainFlutterWindow: NSWindow {
       switch call.method {
       case "isFullScreen":
         result(self.styleMask.contains(.fullScreen))
+#if DEBUG
+      // Used by the debug-only test hooks (lib/ui/debug/debug_hooks.dart).
+      case "debugMiniaturize":
+        self.miniaturize(nil)
+        result(nil)
+      case "debugDeminiaturize":
+        self.deminiaturize(nil)
+        result(nil)
+#endif
       case "setFullScreen":
         let wanted = (call.arguments as? Bool) ?? false
         if wanted != self.styleMask.contains(.fullScreen) {
@@ -57,6 +66,12 @@ class MainFlutterWindow: NSWindow {
       forName: NSWindow.didExitFullScreenNotification, object: self, queue: .main
     ) { [weak self] _ in
       self?.windowChannel?.invokeMethod("fullScreenChanged", arguments: false)
+    }
+    // Auto-play pauses when the window is minimized (decision Q4).
+    center.addObserver(
+      forName: NSWindow.didMiniaturizeNotification, object: self, queue: .main
+    ) { [weak self] _ in
+      self?.windowChannel?.invokeMethod("windowMinimized", arguments: nil)
     }
   }
 }

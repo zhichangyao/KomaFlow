@@ -8,6 +8,21 @@ import '../../core/playback/playback_settings.dart';
 import '../platform/window_control.dart';
 import '../reader_controller.dart';
 
+const endActionLabels = {
+  EndAction.stop: '停止',
+  EndAction.loop: '循环',
+  EndAction.nextBook: '下一本',
+};
+
+const viewModeLabels = {
+  ViewMode.single: '单页',
+  ViewMode.double: '双页',
+  ViewMode.webtoon: '条漫',
+};
+
+/// View modes offered in the UI.
+const offeredModes = [ViewMode.single, ViewMode.double];
+
 /// Bottom bar: auto-play (play/pause, live speed, end action) and
 /// navigation / view settings.
 class ControlBar extends StatelessWidget {
@@ -229,19 +244,12 @@ class _ModeButtons extends StatelessWidget {
   final ReaderController controller;
   final bool compact;
 
-  static const _labels = {
-    ViewMode.single: '单页',
-    ViewMode.double: '双页',
-    ViewMode.webtoon: '条漫',
-  };
+  static const _labels = viewModeLabels;
   static const _icons = {
     ViewMode.single: Icons.crop_portrait,
     ViewMode.double: Icons.auto_stories_outlined,
     ViewMode.webtoon: Icons.view_day_outlined,
   };
-
-  /// Modes offered in the bar.
-  static const modes = [ViewMode.single, ViewMode.double];
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +258,7 @@ class _ModeButtons extends StatelessWidget {
       showSelectedIcon: false,
       style: const ButtonStyle(visualDensity: VisualDensity.compact),
       segments: [
-        for (final m in modes)
+        for (final m in offeredModes)
           ButtonSegment(
             value: m,
             tooltip: _labels[m],
@@ -272,11 +280,7 @@ class _EndActionMenu extends StatelessWidget {
   final ReaderController controller;
   final bool compact;
 
-  static const labels = {
-    EndAction.stop: '停止',
-    EndAction.loop: '循环',
-    EndAction.nextBook: '下一本',
-  };
+  static const labels = endActionLabels;
 
   @override
   Widget build(BuildContext context) {

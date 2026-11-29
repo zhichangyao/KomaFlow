@@ -11,6 +11,8 @@ class WindowControl extends ChangeNotifier {
       _channel.setMethodCallHandler((call) async {
         if (call.method == 'fullScreenChanged' && call.arguments is bool) {
           _set(call.arguments as bool);
+        } else if (call.method == 'windowMinimized') {
+          onMinimized?.call();
         }
       });
       _channel
@@ -21,6 +23,9 @@ class WindowControl extends ChangeNotifier {
 
   static const _channel = MethodChannel('image_viewer/window');
   static bool get _isMac => !kIsWeb && Platform.isMacOS;
+
+  /// Called when the macOS window is minimized.
+  VoidCallback? onMinimized;
 
   bool _fullScreen = false;
   bool get isFullScreen => _fullScreen;
@@ -37,6 +42,15 @@ class WindowControl extends ChangeNotifier {
         value ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
       );
       _set(value);
+    }
+  }
+
+  /// Debug builds only: minimize / restore the window (for automated checks).
+  Future<void> debugMinimize(bool minimize) async {
+    if (_isMac && kDebugMode) {
+      await _channel.invokeMethod<void>(
+        minimize ? 'debugMiniaturize' : 'debugDeminiaturize',
+      );
     }
   }
 

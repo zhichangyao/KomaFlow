@@ -14,6 +14,8 @@ import 'platform/window_control.dart';
 import 'reader_controller.dart';
 import 'views/paged_view.dart';
 import 'widgets/control_bar.dart';
+import 'widgets/play_progress.dart';
+import 'widgets/settings_sheet.dart';
 
 bool get _isMac => !kIsWeb && Platform.isMacOS;
 
@@ -36,6 +38,7 @@ class ReaderScreen extends StatefulWidget {
 class _ReaderScreenState extends State<ReaderScreen> {
   final _focus = FocusNode(debugLabel: 'reader');
   final _boundary = GlobalKey(debugLabel: 'screen');
+  late final AppLifecycleListener _lifecycle;
   bool _overlay = true;
   bool _overBar = false;
   bool _dragging = false;
@@ -51,12 +54,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void initState() {
     super.initState();
     _c.addListener(_onControllerChanged);
-    installDebugHooks(_boundary, _c);
+    installDebugHooks(_boundary, _c, widget.window);
+    // Minimized, hidden or in the background: pause, no auto-resume (Q4).
+    _lifecycle = AppLifecycleListener(
+      onHide: _c.pauseForBackground,
+      onPause: _c.pauseForBackground,
+    );
+    widget.window.onMinimized = _c.pauseForBackground;
   }
 
   @override
   void dispose() {
     _c.removeListener(_onControllerChanged);
+    _lifecycle.dispose();
+    widget.window.onMinimized = null;
     _hideTimer?.cancel();
     _noticeTimer?.cancel();
     _focus.dispose();
@@ -159,7 +170,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 
   Future<void> _openSettings() async {
-    // Filled in with the settings sheet.
+    await showSettingsSheet(context, _c);
+    _focus.requestFocus();
   }
 
   // --------------------------------------------------------------- keyboard
@@ -235,6 +247,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Stack(
             children: [
               Positioned.fill(child: _body()),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(
+                  child: PlayProgressLine(session: _session),
+                ),
+              ),
               _topBar(),
               _bottomBar(),
               if (_noticeText != null) _notice(_noticeText!),

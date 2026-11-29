@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/book/book_opener.dart';
 import '../core/book/book_source.dart';
@@ -255,8 +256,26 @@ class ReaderController extends ChangeNotifier {
     }
     _replan();
     _rememberSpeed();
+    _syncWakelock();
     notifyListeners();
   }
+
+  bool _wakelockOn = false;
+
+  /// The screen stays awake while auto-play or auto-scroll runs.
+  void _syncWakelock() {
+    final want = session.isPlaying;
+    if (want == _wakelockOn) return;
+    _wakelockOn = want;
+    unawaited(WakelockPlus.toggle(enable: want).catchError((Object _) {}));
+  }
+
+  /// Whether the screen is being kept awake (for tests and debug checks).
+  bool get keepsScreenAwake => _wakelockOn;
+
+  /// Window minimized or app in the background: pause, and do not resume by
+  /// itself afterwards (decision Q4).
+  void pauseForBackground() => session.pausePlayback();
 
   void _onNotice(ReaderNotice n) {
     notice = n;
@@ -270,6 +289,10 @@ class ReaderController extends ChangeNotifier {
     final old = _settings;
     _settings = value;
     session.endAction = value.endAction;
+    session.defaults = ReaderDefaults(
+      mode: value.defaultMode,
+      direction: value.defaultDirection,
+    );
     session.autoPlay.interval = value.interval;
     session.autoScroll.speed = value.scrollSpeed;
     if (old.preloadAhead != value.preloadAhead ||
@@ -317,6 +340,9 @@ class ReaderController extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_wakelockOn) {
+      unawaited(WakelockPlus.disable().catchError((Object _) {}));
+    }
     _disposed = true;
     _resizeDebounce?.cancel();
     _settingsSave?.cancel();

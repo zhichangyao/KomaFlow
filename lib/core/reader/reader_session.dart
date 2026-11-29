@@ -57,7 +57,9 @@ class ReaderSession {
   }
 
   final ProgressStore? progress;
-  final ReaderDefaults defaults;
+
+  /// Settings for books opened from now on that have none saved.
+  ReaderDefaults defaults;
   final OpenAdjacentBook _openAdjacent;
 
   /// Page-turning auto-play (single / double mode).
