@@ -29,6 +29,9 @@ class FakeBook implements BookSource {
   Future<Uint8List> readPage(int index) async => Uint8List(0);
 
   @override
+  String? filePathOf(int index) => null;
+
+  @override
   Future<void> close() async => closed = true;
 }
 

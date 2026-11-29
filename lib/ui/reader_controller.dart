@@ -8,13 +8,13 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/book/book_opener.dart';
 import '../core/book/book_source.dart';
-import '../core/image/image_header.dart';
 import '../core/layout/page_frames.dart';
 import '../core/layout/view_mode.dart';
 import '../core/playback/playback_settings.dart';
 import '../core/preload/page_loader.dart';
 import '../core/reader/reader_session.dart';
 import '../core/settings/app_settings.dart';
+import 'page_decoder.dart';
 import 'page_image.dart';
 
 /// Maximum width of the webtoon strip, in logical pixels. A full-width strip
@@ -32,7 +32,9 @@ class ReaderController extends ChangeNotifier {
     required this.session,
     required AppSettings settings,
     required this.settingsFile,
-  }) : _settings = settings {
+    PageDecoder? decoder,
+  }) : _settings = settings,
+       decoder = decoder ?? PageDecoder.flutterOnly() {
     session
       ..endAction = settings.endAction
       ..isPageReady = ((i) => imageFor(i) != null)
@@ -44,6 +46,9 @@ class ReaderController extends ChangeNotifier {
 
   final ReaderSession session;
   final File settingsFile;
+
+  /// Flutter's decoder or ImageIO, per page (see [PageDecoder]).
+  final PageDecoder decoder;
 
   AppSettings _settings;
   AppSettings get settings => _settings;
@@ -137,14 +142,17 @@ class ReaderController extends ChangeNotifier {
     final book = session.book;
     final target = _target;
     if (book == null || target == null) throw StateError('no book');
-    final bytes = await book.readPage(index);
-    // The header gives the size before decoding, so a wide page regroups
-    // the spread without waiting for the decoder.
-    final size = readImageSize(bytes);
-    if (size != null && identical(book, session.book)) {
-      session.reportSize(index, size);
-    }
-    return decodePage(bytes, target);
+    return decoder.decode(
+      name: book.pages[index].path,
+      readBytes: () => book.readPage(index),
+      filePath: book.filePathOf(index),
+      target: target,
+      // The size arrives before decoding when the header can be read, so a
+      // wide page regroups the spread without waiting for the decoder.
+      onSize: (size) {
+        if (identical(book, session.book)) session.reportSize(index, size);
+      },
+    );
   }
 
   void _resetLoaders() {
@@ -269,6 +277,9 @@ class ReaderController extends ChangeNotifier {
     _wakelockOn = want;
     unawaited(WakelockPlus.toggle(enable: want).catchError((Object _) {}));
   }
+
+  /// The size pages are decoded at right now (null before layout).
+  DecodeTarget? get decodeTarget => _target;
 
   /// Pages currently decoded and kept (for tests and debug checks).
   int get loadedPageCount => _loader.loadedIndices.length;

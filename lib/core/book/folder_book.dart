@@ -34,6 +34,9 @@ class FolderBookSource implements BookSource {
   }
 
   @override
+  String? filePathOf(int index) => p.join(path, pages[index].path);
+
+  @override
   Future<void> close() async => _closed = true;
 }
 

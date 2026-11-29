@@ -95,6 +95,15 @@ void main() {
         const ImageSize(3000, 4000),
       );
     });
+    test('readImageHeader reports the orientation', () {
+      final h = readImageHeader(
+        jpeg(4000, 3000, extra: exifApp1(6, littleEndian: true)),
+      )!;
+      expect(h.size, const ImageSize(3000, 4000));
+      expect(h.orientation, 6);
+      expect(readImageHeader(jpeg(10, 10))!.orientation, 1);
+      expect(readImageHeader(png(5, 5))!.orientation, 1);
+    });
     test('EXIF orientation 3 keeps width and height', () {
       expect(
         readImageSize(jpeg(4000, 3000, extra: exifApp1(3, littleEndian: true))),

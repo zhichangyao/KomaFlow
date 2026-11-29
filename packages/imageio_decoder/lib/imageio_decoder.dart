@@ -14,7 +14,17 @@ import 'package:flutter/services.dart';
 
 /// A decoded image plus the size of the original (orientation applied).
 class ImageioImage {
-  ImageioImage(this.image, this.sourceWidth, this.sourceHeight);
+  ImageioImage(
+    this.image,
+    this.sourceWidth,
+    this.sourceHeight, {
+    this.nativeDecodeMs = 0,
+    this.nativeDrawMs = 0,
+  });
+
+  /// Time ImageIO spent decoding, and converting to RGBA (profiling only).
+  final double nativeDecodeMs;
+  final double nativeDrawMs;
 
   /// Owned by the caller; call [ui.Image.dispose] when done.
   final ui.Image image;
@@ -92,6 +102,8 @@ abstract final class ImageioDecoder {
       image,
       reply['sourceWidth']! as int,
       reply['sourceHeight']! as int,
+      nativeDecodeMs: (reply['decodeMs'] as num?)?.toDouble() ?? 0,
+      nativeDrawMs: (reply['drawMs'] as num?)?.toDouble() ?? 0,
     );
   }
 

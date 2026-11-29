@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import '../core/progress/progress_store.dart';
 import '../core/reader/reader_session.dart';
 import '../core/settings/app_settings.dart';
+import 'page_decoder.dart';
 import 'platform/window_control.dart';
 import 'reader_controller.dart';
 import 'reader_screen.dart';
@@ -63,6 +64,7 @@ class _ImageViewerAppState extends State<ImageViewerApp> {
       session: session,
       settings: settings,
       settingsFile: settingsFile,
+      decoder: await PageDecoder.create(),
     );
   }
 

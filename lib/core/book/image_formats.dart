@@ -1,9 +1,8 @@
 /// File types the app treats as pages / books.
 library;
 
-/// Image types Flutter's built-in decoder handles on macOS and iOS.
-/// (HEIC / AVIF / JXL come with the ImageIO plugin in phase 3.)
-const imageExtensions = {
+/// Image types Flutter's built-in decoder handles on every platform.
+const flutterImageExtensions = {
   '.jpg',
   '.jpeg',
   '.jfif',
@@ -13,8 +12,27 @@ const imageExtensions = {
   '.bmp',
 };
 
+/// Extra types decoded by the ImageIO plugin on macOS / iOS (phase 3).
+/// Whether a given device can actually read them (AVIF needs macOS 13 /
+/// iOS 16, JPEG XL macOS 14 / iOS 17) is decided when decoding; a page that
+/// cannot be decoded shows an error placeholder.
+const imageioOnlyExtensions = {
+  '.heic',
+  '.heif',
+  '.avif',
+  '.jxl',
+  '.tif',
+  '.tiff',
+};
+
+/// Every extension that is listed as a page.
+const imageExtensions = {...flutterImageExtensions, ...imageioOnlyExtensions};
+
 /// Archive types that open as a book.
 const archiveExtensions = {'.zip', '.cbz'};
+
+/// Lowercase extension including the dot (`.jpg`), or '' if none.
+String imageExtensionOf(String name) => _extension(name);
 
 String _extension(String name) {
   final slash = name.lastIndexOf('/');

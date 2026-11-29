@@ -8,10 +8,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:imageio_decoder/imageio_decoder.dart';
 
 import '../../core/layout/page_frames.dart';
 import '../../core/layout/view_mode.dart';
 import '../../core/playback/playback_settings.dart';
+import '../page_decoder.dart';
+import '../page_image.dart';
 import '../platform/window_control.dart';
 import '../reader_controller.dart';
 
@@ -76,6 +79,19 @@ void installDebugHooks(
         break;
       case 'timings:reset':
         _timings.clear();
+      case final c when c.startsWith('bench:'):
+        // bench:<count>:<file>: decode <file> <count> times per backend.
+        final rest = c.substring(6);
+        final colon = rest.indexOf(':');
+        return developer.ServiceExtensionResponse.result(
+          jsonEncode(
+            await _bench(
+              controller,
+              rest.substring(colon + 1),
+              int.parse(rest.substring(0, colon)),
+            ),
+          ),
+        );
       case final c when c.startsWith('burst:'):
         // burst:<count>:<ms> turns <count> pages, one every <ms> ms.
         final [_, n, ms] = c.split(':');
@@ -126,6 +142,10 @@ void installDebugHooks(
         'endAction': controller.settings.endAction.name,
         'error': controller.error,
         'loadedPages': controller.loadedPageCount,
+        'decodes': {
+          'imageio': controller.decoder.imageioDecodes,
+          'flutter': controller.decoder.flutterDecodes,
+        },
         'decodedMB': (controller.decodedBytes / (1 << 20)).toStringAsFixed(1),
         'frames': _frameStats(),
       }),
@@ -134,6 +154,86 @@ void installDebugHooks(
 }
 
 bool _installed = false;
+
+/// Times decoding [path] [n] times (after one warm-up) with Flutter's
+/// decoder, ImageIO from bytes and ImageIO from the file path, at the
+/// controller's current decode size.
+Future<Map<String, Object>> _bench(
+  ReaderController c,
+  String path,
+  int n,
+) async {
+  final target = c.decodeTarget ?? const DecodeTarget(1600, 1200);
+  final bytes = await File(path).readAsBytes();
+  final out = <String, Object>{
+    'target': target.toString(),
+    'bytes': bytes.length,
+  };
+  Future<void> run(
+    String label,
+    DecoderBackend backend, {
+    bool byPath = false,
+  }) async {
+    final times = <double>[];
+    String? size;
+    try {
+      for (var i = 0; i <= n; i++) {
+        final watch = Stopwatch()..start();
+        final page = await c.decoder.decode(
+          name: path,
+          readBytes: () async => bytes,
+          filePath: byPath ? path : null,
+          target: target,
+          force: backend,
+        );
+        watch.stop();
+        size =
+            '${page.image.width}x${page.image.height} (source ${page.sourceSize})';
+        page.dispose();
+        if (i > 0) times.add(watch.elapsedMicroseconds / 1000); // skip warm-up
+      }
+      times.sort();
+      out[label] = {
+        'medianMs': times[times.length ~/ 2].toStringAsFixed(1),
+        'minMs': times.first.toStringAsFixed(1),
+        'decoded': ?size,
+      };
+    } catch (e) {
+      out[label] = 'failed: $e';
+    }
+  }
+
+  // Where ImageIO's time goes: native decode, RGBA conversion, the rest
+  // (channel transfer + building the ui.Image).
+  try {
+    final total = <double>[], dec = <double>[], draw = <double>[];
+    for (var i = 0; i <= n; i++) {
+      final watch = Stopwatch()..start();
+      final r = await ImageioDecoder.decode(
+        bytes: bytes,
+        maxWidth: target.maxWidth,
+        maxHeight: target.maxHeight,
+      );
+      watch.stop();
+      r.image.dispose();
+      if (i == 0) continue;
+      total.add(watch.elapsedMicroseconds / 1000);
+      dec.add(r.nativeDecodeMs);
+      draw.add(r.nativeDrawMs);
+    }
+    String med(List<double> v) => (v..sort())[v.length ~/ 2].toStringAsFixed(1);
+    out['imageioSplit'] =
+        'total ${med(total)} = decode ${med(dec)} + rgba ${med(draw)} + transfer/upload rest';
+  } catch (e) {
+    out['imageioSplit'] = 'failed: $e';
+  }
+
+  await run('flutter', DecoderBackend.flutter);
+  await run('imageioBytes', DecoderBackend.imageio);
+  await run('imageioPath', DecoderBackend.imageio, byPath: true);
+  return out;
+}
+
 final _timings = <ui.FrameTiming>[];
 
 Map<String, Object> _frameStats() {

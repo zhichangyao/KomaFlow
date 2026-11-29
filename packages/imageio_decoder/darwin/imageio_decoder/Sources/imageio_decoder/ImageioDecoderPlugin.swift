@@ -118,22 +118,51 @@ public class ImageioDecoderPlugin: NSObject, FlutterPlugin {
       scale = min(scale, Double(maxHeight) / Double(height))
     }
     scale = min(scale, 1.0, Double(maxTextureSide) / Double(max(width, height)))
-    let maxPixelSize = max(1, Int((Double(max(width, height)) * scale).rounded()))
 
-    let thumbnailOptions =
-      [
-        kCGImageSourceCreateThumbnailFromImageAlways: true,
-        kCGImageSourceCreateThumbnailWithTransform: true,
-        kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-        kCGImageSourceShouldCacheImmediately: true,
-      ] as CFDictionary
-    guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions) else {
-      throw DecodeError(message: "decoding failed")
+    let targetWidth = max(1, Int((Double(width) * scale).rounded()))
+    let targetHeight = max(1, Int((Double(height) * scale).rounded()))
+
+    let decodeStart = CFAbsoluteTimeGetCurrent()
+    let image: CGImage
+    // Fast path for JPEG at least twice the target size: DCT scaling skips
+    // detail while decoding (factor 2, 4 or 8), then the draw below scales
+    // precisely. Measured: ~2x faster than Flutter's decoder for large JPEGs.
+    // Other formats ignore the factor (full-size decode + costly scaling), so
+    // they use the thumbnail path. Only unrotated images: CreateImageAtIndex
+    // does not apply the EXIF orientation.
+    let isJPEG = (CGImageSourceGetType(source) as String?) == UTType.jpeg.identifier
+    let factor = [8, 4, 2].first { width / $0 >= targetWidth && height / $0 >= targetHeight } ?? 1
+    if isJPEG, factor > 1, orientation == 1,
+      let subsampled = CGImageSourceCreateImageAtIndex(
+        source, 0,
+        [
+          kCGImageSourceSubsampleFactor: factor,
+          kCGImageSourceShouldCacheImmediately: true,
+        ] as CFDictionary)
+    {
+      image = subsampled
+    } else {
+      // General path: the thumbnail API applies the EXIF orientation.
+      let thumbnailOptions =
+        [
+          kCGImageSourceCreateThumbnailFromImageAlways: true,
+          kCGImageSourceCreateThumbnailWithTransform: true,
+          kCGImageSourceThumbnailMaxPixelSize: max(targetWidth, targetHeight),
+          kCGImageSourceShouldCacheImmediately: true,
+        ] as CFDictionary
+      guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions)
+      else {
+        throw DecodeError(message: "decoding failed")
+      }
+      image = thumbnail
     }
+    let drawStart = CFAbsoluteTimeGetCurrent()
 
     // Draw into sRGB RGBA8 premultiplied (byte order R, G, B, A).
-    let w = image.width
-    let h = image.height
+    // The thumbnail is already at target size; a subsampled image is scaled
+    // down to it here (never up).
+    let w = min(targetWidth, image.width)
+    let h = min(targetHeight, image.height)
     let bytesPerRow = w * 4
     var pixels = Data(count: bytesPerRow * h)
     let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
@@ -144,11 +173,14 @@ public class ImageioDecoderPlugin: NSObject, FlutterPlugin {
           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
             | CGBitmapInfo.byteOrder32Big.rawValue)
       else { return false }
-      context.interpolationQuality = .high
+      // At most a 2x reduction remains after subsampling; medium is enough
+      // and much cheaper than high. (Thumbnails are already at size.)
+      context.interpolationQuality = .medium
       context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
       return true
     }
     guard drawn else { throw DecodeError(message: "cannot create bitmap context") }
+    let end = CFAbsoluteTimeGetCurrent()
 
     return [
       "width": w,
@@ -156,6 +188,9 @@ public class ImageioDecoderPlugin: NSObject, FlutterPlugin {
       "sourceWidth": width,
       "sourceHeight": height,
       "pixels": FlutterStandardTypedData(bytes: pixels),
+      // Native timings in milliseconds, for profiling.
+      "decodeMs": (drawStart - decodeStart) * 1000,
+      "drawMs": (end - drawStart) * 1000,
     ]
   }
 }

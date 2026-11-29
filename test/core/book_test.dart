@@ -98,6 +98,9 @@ void main() {
       expect(isImageName('dir.d/a.webp'), isTrue);
       expect(isImageName('a.txt'), isFalse);
       expect(isImageName('.jpg'), isFalse);
+      expect(isImageName('photo.HEIC'), isTrue);
+      expect(isImageName('scan.jxl'), isTrue);
+      expect(imageExtensionOf('a/b.AVIF'), '.avif');
       expect(isArchiveName('Book.CBZ'), isTrue);
     });
 
@@ -124,6 +127,7 @@ void main() {
       expect(book.path, dir);
       expect(book.pages.map((e) => e.path), ['p1.png', 'p2.JPG', 'p10.jpg']);
       expect(await book.readPage(2), bytesFor('p10.jpg'));
+      expect(book.filePathOf(2), p.join(dir, 'p10.jpg'));
     });
 
     test('empty folder throws NoPagesException', () async {
@@ -152,6 +156,7 @@ void main() {
       ]);
       final book = await open(zip);
       expect(book.kind, BookKind.archive);
+      expect(book.filePathOf(0), isNull);
       expect(book.pages.map((e) => e.path), [
         'cover.png',
         'book/1.jpg',

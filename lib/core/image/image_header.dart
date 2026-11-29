@@ -23,17 +23,27 @@ class ImageSize {
   String toString() => '${width}x$height';
 }
 
+/// Size plus the EXIF orientation tag (1 = upright; for 5-8 the width and
+/// height in [size] are already swapped to how the image is displayed).
+typedef ImageHeader = ({ImageSize size, int orientation});
+
 /// Reads the image size from the first bytes of an encoded image without
 /// decoding it. Supports JPEG (incl. EXIF orientation), PNG, GIF, WebP and
 /// BMP. Returns `null` for unknown or truncated data.
-ImageSize? readImageSize(Uint8List bytes) {
+ImageSize? readImageSize(Uint8List bytes) => readImageHeader(bytes)?.size;
+
+/// Like [readImageSize], also returning the JPEG EXIF orientation (always 1
+/// for other formats).
+ImageHeader? readImageHeader(Uint8List bytes) {
+  ImageHeader? upright(ImageSize? size) =>
+      size == null ? null : (size: size, orientation: 1);
   try {
     if (bytes.length >= 24 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
         bytes[3] == 0x47) {
-      return _png(bytes);
+      return upright(_png(bytes));
     }
     if (bytes.length >= 4 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
       return _jpeg(bytes);
@@ -42,18 +52,20 @@ ImageSize? readImageSize(Uint8List bytes) {
         bytes[0] == 0x47 &&
         bytes[1] == 0x49 &&
         bytes[2] == 0x46) {
-      return _positive(_u16le(bytes, 6), _u16le(bytes, 8));
+      return upright(_positive(_u16le(bytes, 6), _u16le(bytes, 8)));
     }
     if (bytes.length >= 30 &&
         _ascii(bytes, 0, 'RIFF') &&
         _ascii(bytes, 8, 'WEBP')) {
-      return _webp(bytes);
+      return upright(_webp(bytes));
     }
     if (bytes.length >= 26 && bytes[0] == 0x42 && bytes[1] == 0x4D) {
       final d = ByteData.sublistView(bytes);
-      return _positive(
-        d.getInt32(18, Endian.little).abs(),
-        d.getInt32(22, Endian.little).abs(),
+      return upright(
+        _positive(
+          d.getInt32(18, Endian.little).abs(),
+          d.getInt32(22, Endian.little).abs(),
+        ),
       );
     }
   } on RangeError {
@@ -67,7 +79,7 @@ ImageSize? _png(Uint8List b) {
   return _positive(d.getUint32(16), d.getUint32(20));
 }
 
-ImageSize? _jpeg(Uint8List b) {
+ImageHeader? _jpeg(Uint8List b) {
   final d = ByteData.sublistView(b);
   var orientation = 1;
   var i = 2;
@@ -100,9 +112,10 @@ ImageSize? _jpeg(Uint8List b) {
       final height = d.getUint16(segment + 1);
       final width = d.getUint16(segment + 3);
       // Orientations 5-8 rotate by 90°: width and height swap on screen.
-      return orientation >= 5 && orientation <= 8
+      final size = orientation >= 5 && orientation <= 8
           ? _positive(height, width)
           : _positive(width, height);
+      return size == null ? null : (size: size, orientation: orientation);
     }
     if (marker == 0xDA) return null; // start of scan before any SOF
     i += 2 + length;

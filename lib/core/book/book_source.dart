@@ -34,6 +34,10 @@ abstract class BookSource {
   /// happens off the calling isolate.
   Future<Uint8List> readPage(int index);
 
+  /// The page's file on disk, if it is a plain file (folder books), so a
+  /// native decoder can read it directly. `null` for archive entries.
+  String? filePathOf(int index);
+
   /// Releases file handles / worker isolates. Further reads fail.
   Future<void> close();
 }

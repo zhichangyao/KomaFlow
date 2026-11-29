@@ -138,6 +138,10 @@ class ZipBookSource implements BookSource {
     return completer.future;
   }
 
+  /// Entries live inside the archive; there is no file to hand out.
+  @override
+  String? filePathOf(int index) => null;
+
   @override
   Future<void> close() async {
     if (_closed) return;
