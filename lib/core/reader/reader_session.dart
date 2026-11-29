@@ -10,7 +10,9 @@ import '../playback/playback_settings.dart';
 import '../preload/page_loader.dart';
 import '../progress/progress_store.dart';
 
-/// App-wide defaults for books that have no saved settings (Q6, Q10).
+/// App-wide view settings. [direction] applies to every book (Q6: one
+/// app-wide reading direction); [mode] and [singleFirstPage] only to books
+/// without saved settings (Q10).
 class ReaderDefaults {
   const ReaderDefaults({
     this.mode = ViewMode.single,
@@ -156,7 +158,7 @@ class ReaderSession {
 
     final saved = progress?[progressKey(book.path)];
     _mode = saved?.mode ?? defaults.mode;
-    _direction = saved?.direction ?? defaults.direction;
+    _direction = defaults.direction;
     _singleFirstPage = saved?.singleFirstPage ?? defaults.singleFirstPage;
     _rebuildBuilder();
     _travel = 1;
@@ -258,7 +260,6 @@ class ReaderSession {
   void setDirection(ReadingDirection direction) {
     if (direction == _direction) return;
     _direction = direction;
-    _saveProgress();
     _notify();
   }
 
@@ -473,7 +474,6 @@ class ReaderSession {
         pageCount: b.pages.length,
         finished: (lastVisible ?? f.last) >= b.pages.length - 1,
         mode: _mode,
-        direction: _direction,
         singleFirstPage: _singleFirstPage,
       ),
     );

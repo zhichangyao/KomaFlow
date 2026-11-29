@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../book/book_source.dart';
-import '../layout/page_frames.dart';
 import '../layout/view_mode.dart';
 
 /// What we remember about one book (spec §6, decision Q7).
@@ -12,7 +11,6 @@ class BookProgress {
     required this.pagePath,
     this.finished = false,
     this.mode,
-    this.direction,
     this.singleFirstPage,
     this.updatedAt,
     this.pageIndex,
@@ -26,9 +24,9 @@ class BookProgress {
   /// The last page was on screen. Such a book reopens at the start (Q7).
   final bool finished;
 
-  /// Per-book view settings (null = use the app default).
+  /// Per-book view settings (null = use the app default). The reading
+  /// direction is not per book: it is one app-wide setting (Q6).
   final ViewMode? mode;
-  final ReadingDirection? direction;
   final bool? singleFirstPage;
 
   final DateTime? updatedAt;
@@ -42,7 +40,6 @@ class BookProgress {
     'page': pagePath,
     if (finished) 'finished': true,
     if (mode != null) 'mode': mode!.name,
-    if (direction != null) 'direction': direction!.name,
     if (singleFirstPage != null) 'cover': singleFirstPage,
     if (updatedAt != null) 'updated': updatedAt!.toUtc().toIso8601String(),
     if (pageIndex != null) 'index': pageIndex,
@@ -65,7 +62,6 @@ class BookProgress {
       pagePath: page,
       finished: json['finished'] == true,
       mode: byName(ViewMode.values, json['mode']),
-      direction: byName(ReadingDirection.values, json['direction']),
       singleFirstPage: json['cover'] is bool ? json['cover'] as bool : null,
       updatedAt: updated is String ? DateTime.tryParse(updated) : null,
       pageIndex: json['index'] is int ? json['index'] as int : null,
@@ -134,7 +130,6 @@ class ProgressStore {
       pagePath: progress.pagePath,
       finished: progress.finished,
       mode: progress.mode,
-      direction: progress.direction,
       singleFirstPage: progress.singleFirstPage,
       updatedAt: progress.updatedAt ?? DateTime.now(),
       pageIndex: progress.pageIndex,

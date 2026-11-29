@@ -367,8 +367,9 @@ class ReaderController extends ChangeNotifier {
     session.endAction = value.endAction;
     session.defaults = ReaderDefaults(
       mode: value.defaultMode,
-      direction: value.defaultDirection,
+      direction: value.direction,
     );
+    session.setDirection(value.direction); // Q6: applies to the open book too
     session.autoPlay.interval = value.interval;
     session.autoScroll.speed = value.scrollSpeed;
     if (old.preloadAhead != value.preloadAhead ||

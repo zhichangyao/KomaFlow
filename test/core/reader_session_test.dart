@@ -233,7 +233,6 @@ void main() {
       final s = newSession();
       await s.open(FakeBook('/a', 10));
       s.setMode(ViewMode.double);
-      s.setDirection(ReadingDirection.rightToLeft);
       s.goToPage(4);
       await s.close();
 
@@ -241,6 +240,22 @@ void main() {
       await again.open(FakeBook('/a', 10));
       expect(again.frame!.first, 4);
       expect(again.mode, ViewMode.double);
+    });
+
+    test('the reading direction is app-wide, not per book (Q6)', () async {
+      final s = newSession();
+      await s.open(FakeBook('/a', 10));
+      s.setDirection(ReadingDirection.rightToLeft); // the setting changed
+      await s.close();
+
+      // Reopened with the app-wide direction, whatever it was before.
+      final again = newSession();
+      await again.open(FakeBook('/a', 10));
+      expect(again.direction, ReadingDirection.leftToRight);
+      again.defaults = const ReaderDefaults(
+        direction: ReadingDirection.rightToLeft,
+      );
+      await again.open(FakeBook('/b', 10));
       expect(again.direction, ReadingDirection.rightToLeft);
     });
 

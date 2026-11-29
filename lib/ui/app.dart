@@ -64,7 +64,7 @@ class _KomaFlowAppState extends State<KomaFlowApp> {
       progressKey: libraryDir == null ? null : libraryProgressKey(libraryDir),
       defaults: ReaderDefaults(
         mode: settings.defaultMode,
-        direction: settings.defaultDirection,
+        direction: settings.direction,
       ),
     );
     return ReaderController(

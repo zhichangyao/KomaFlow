@@ -209,15 +209,6 @@ class ControlBar extends StatelessWidget {
     ];
     final view = <Widget>[
       _ModeButtons(controller: controller, compact: narrow),
-      IconButton(
-        tooltip: rtl ? '阅读方向：右→左（点击切换）' : '阅读方向：左→右（点击切换）',
-        onPressed: () => session.setDirection(session.direction.flipped),
-        icon: Icon(
-          rtl
-              ? Icons.format_textdirection_r_to_l
-              : Icons.format_textdirection_l_to_r,
-        ),
-      ),
       if (session.mode == ViewMode.webtoon)
         IconButton(
           tooltip: controller.webtoonFillWidth ? '恢复默认宽度（W）' : '铺满宽度并全屏（W）',

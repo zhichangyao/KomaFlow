@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:komaflow/core/image/image_header.dart';
+import 'package:komaflow/core/layout/page_frames.dart';
 import 'package:komaflow/core/reader/reader_session.dart';
 import 'package:komaflow/core/settings/app_settings.dart';
 import 'package:komaflow/ui/page_image.dart';
@@ -96,6 +97,25 @@ void main() {
       );
       expect(controller.session.autoScroll.speed, 240);
       expect(controller.loadedPageCount, 0);
+      controller.dispose();
+    });
+
+    test('the direction setting applies to the open book at once (Q6)', () {
+      final controller = ReaderController(
+        session: ReaderSession(),
+        settings: const AppSettings(),
+        settingsFile: File(
+          '${Directory.systemTemp.path}/iv_unused_settings.json',
+        ),
+      );
+      controller.updateSettings(
+        controller.settings.copyWith(direction: ReadingDirection.rightToLeft),
+      );
+      expect(controller.session.direction, ReadingDirection.rightToLeft);
+      expect(
+        controller.session.defaults.direction,
+        ReadingDirection.rightToLeft,
+      );
       controller.dispose();
     });
 

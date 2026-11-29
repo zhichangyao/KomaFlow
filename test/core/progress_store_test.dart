@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:komaflow/core/book/book_source.dart';
-import 'package:komaflow/core/layout/page_frames.dart';
 import 'package:komaflow/core/layout/view_mode.dart';
 import 'package:komaflow/core/progress/progress_store.dart';
 import 'package:path/path.dart' as p;
@@ -33,7 +32,6 @@ void main() {
       const BookProgress(
         pagePath: 'ch1/12.jpg',
         mode: ViewMode.double,
-        direction: ReadingDirection.rightToLeft,
         singleFirstPage: true,
       ),
     );
@@ -48,7 +46,6 @@ void main() {
     expect(a.pagePath, 'ch1/12.jpg');
     expect(a.finished, isFalse);
     expect(a.mode, ViewMode.double);
-    expect(a.direction, ReadingDirection.rightToLeft);
     expect(a.singleFirstPage, isTrue);
     expect(a.updatedAt, isNotNull);
     expect(again['/books/b']!.finished, isTrue);

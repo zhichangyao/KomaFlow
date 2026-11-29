@@ -116,7 +116,11 @@ void installDebugHooks(
         if (cmd.startsWith('mode:')) {
           s.setMode(ViewMode.values.byName(cmd.substring(5)));
         } else if (cmd.startsWith('dir:')) {
-          s.setDirection(ReadingDirection.values.byName(cmd.substring(4)));
+          controller.updateSettings(
+            controller.settings.copyWith(
+              direction: ReadingDirection.values.byName(cmd.substring(4)),
+            ),
+          );
         } else if (cmd.startsWith('end:')) {
           controller.updateSettings(
             controller.settings.copyWith(

@@ -77,9 +77,10 @@ class _SettingsDialog extends StatelessWidget {
                   onChanged: (v) =>
                       _update((s) => s.copyWith(preloadBehind: v)),
                 ),
-                const _Section('新打开的书默认'),
+                const _Section('阅读'),
                 ListTile(
                   title: const Text('阅读方向'),
+                  subtitle: const Text('所有书都用这个方向，改了立即生效'),
                   trailing: SegmentedButton<ReadingDirection>(
                     showSelectedIcon: false,
                     segments: const [
@@ -92,11 +93,12 @@ class _SettingsDialog extends StatelessWidget {
                         label: Text('右→左'),
                       ),
                     ],
-                    selected: {s.defaultDirection},
+                    selected: {s.direction},
                     onSelectionChanged: (v) =>
-                        _update((s) => s.copyWith(defaultDirection: v.single)),
+                        _update((s) => s.copyWith(direction: v.single)),
                   ),
                 ),
+                const _Section('新打开的书默认'),
                 ListTile(
                   title: const Text('显示模式'),
                   trailing: SegmentedButton<ViewMode>(
@@ -120,7 +122,7 @@ class _SettingsDialog extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: Text(
-                    '每本书会记住自己的阅读方向和显示模式，这里只影响第一次打开的书。',
+                    '每本书会记住自己的显示模式，这里只影响第一次打开的书。',
                     style: TextStyle(fontSize: 12, color: Colors.white54),
                   ),
                 ),

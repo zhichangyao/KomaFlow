@@ -14,7 +14,7 @@ class AppSettings {
     this.preloadAhead = 4,
     this.preloadBehind = 2,
     this.defaultMode = ViewMode.single,
-    this.defaultDirection = ReadingDirection.leftToRight,
+    this.direction = ReadingDirection.leftToRight,
     this.fadeTransition = false,
     this.webtoonFillWidth = false,
   });
@@ -27,7 +27,9 @@ class AppSettings {
   final int preloadAhead; // spec §8.2
   final int preloadBehind;
   final ViewMode defaultMode;
-  final ReadingDirection defaultDirection; // Q6
+
+  /// Reading direction of every book (Q6; not remembered per book).
+  final ReadingDirection direction;
   final bool fadeTransition; // Q9
 
   /// Webtoon strip as wide as the window instead of at most 1000 (Q13).
@@ -40,7 +42,7 @@ class AppSettings {
     int? preloadAhead,
     int? preloadBehind,
     ViewMode? defaultMode,
-    ReadingDirection? defaultDirection,
+    ReadingDirection? direction,
     bool? fadeTransition,
     bool? webtoonFillWidth,
   }) => AppSettings(
@@ -50,7 +52,7 @@ class AppSettings {
     preloadAhead: (preloadAhead ?? this.preloadAhead).clamp(1, maxPreload),
     preloadBehind: (preloadBehind ?? this.preloadBehind).clamp(0, maxPreload),
     defaultMode: defaultMode ?? this.defaultMode,
-    defaultDirection: defaultDirection ?? this.defaultDirection,
+    direction: direction ?? this.direction,
     fadeTransition: fadeTransition ?? this.fadeTransition,
     webtoonFillWidth: webtoonFillWidth ?? this.webtoonFillWidth,
   );
@@ -62,7 +64,7 @@ class AppSettings {
     'preloadAhead': preloadAhead,
     'preloadBehind': preloadBehind,
     'defaultMode': defaultMode.name,
-    'defaultDirection': defaultDirection.name,
+    'direction': direction.name,
     'fadeTransition': fadeTransition,
     'webtoonFillWidth': webtoonFillWidth,
   };
@@ -84,10 +86,11 @@ class AppSettings {
       preloadAhead: asInt(json['preloadAhead']),
       preloadBehind: asInt(json['preloadBehind']),
       defaultMode: pick(ViewMode.values, json['defaultMode'], d.defaultMode),
-      defaultDirection: pick(
+      direction: pick(
         ReadingDirection.values,
-        json['defaultDirection'],
-        d.defaultDirection,
+        // Older settings files: the default for new books.
+        json['direction'] ?? json['defaultDirection'],
+        d.direction,
       ),
       fadeTransition: json['fadeTransition'] is bool
           ? json['fadeTransition'] as bool

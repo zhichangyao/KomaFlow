@@ -13,7 +13,7 @@ void main() {
     expect(s.endAction, EndAction.stop); // Q4
     expect(s.interval, const Duration(seconds: 5)); // Q2
     expect(s.scrollSpeed, 100); // Q3
-    expect(s.defaultDirection, ReadingDirection.leftToRight); // Q6
+    expect(s.direction, ReadingDirection.leftToRight); // Q6
     expect(s.fadeTransition, isFalse); // Q9
     expect(s.webtoonFillWidth, isFalse); // Q13
     expect((s.preloadAhead, s.preloadBehind), (4, 2));
@@ -33,7 +33,7 @@ void main() {
           preloadAhead: 6,
           preloadBehind: 0,
           defaultMode: ViewMode.webtoon,
-          defaultDirection: ReadingDirection.rightToLeft,
+          direction: ReadingDirection.rightToLeft,
           fadeTransition: true,
           webtoonFillWidth: true,
         )
@@ -45,9 +45,15 @@ void main() {
     expect(s.scrollSpeed, 240);
     expect((s.preloadAhead, s.preloadBehind), (6, 0));
     expect(s.defaultMode, ViewMode.webtoon);
-    expect(s.defaultDirection, ReadingDirection.rightToLeft);
+    expect(s.direction, ReadingDirection.rightToLeft);
     expect(s.fadeTransition, isTrue);
     expect(s.webtoonFillWidth, isTrue);
+  });
+
+  test('older files: the default for new books becomes the direction', () {
+    final s = AppSettings.fromJson({'defaultDirection': 'rightToLeft'});
+    expect(s.direction, ReadingDirection.rightToLeft);
+    expect(s.toJson().containsKey('defaultDirection'), isFalse);
   });
 
   test('invalid values are clamped or ignored', () {
