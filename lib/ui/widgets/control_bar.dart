@@ -214,6 +214,14 @@ class ControlBar extends StatelessWidget {
               : Icons.format_textdirection_l_to_r,
         ),
       ),
+      if (session.mode == ViewMode.webtoon)
+        IconButton(
+          tooltip: controller.webtoonFillWidth ? '恢复默认宽度（W）' : '铺满宽度（W）',
+          isSelected: controller.webtoonFillWidth,
+          onPressed: controller.toggleWebtoonFillWidth,
+          icon: const Icon(Icons.width_normal),
+          selectedIcon: const Icon(Icons.width_full),
+        ),
       if (session.mode == ViewMode.double)
         IconButton(
           tooltip: session.singleFirstPage ? '首页单独显示：开' : '首页单独显示：关',

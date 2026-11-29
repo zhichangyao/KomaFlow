@@ -19,8 +19,9 @@ import 'debug/debug_hooks.dart' show debugMark;
 import 'page_decoder.dart';
 import 'page_image.dart';
 
-/// Maximum width of the webtoon strip, in logical pixels. A full-width strip
-/// on a large Mac window is uncomfortably big.
+/// Default maximum width of the webtoon strip, in logical pixels: a
+/// full-width strip on a large Mac window is big. The user can switch to
+/// the full window width instead ([ReaderController.webtoonFillWidth], Q13).
 const webtoonMaxWidth = 1000.0;
 
 /// Safety cap on decoded bitmaps kept at once (the window normally keeps it
@@ -275,7 +276,7 @@ class ReaderController extends ChangeNotifier {
       ViewMode.single => DecodeTarget(w.ceil(), h.ceil()),
       ViewMode.double => DecodeTarget((w / 2).ceil(), h.ceil()),
       ViewMode.webtoon => DecodeTarget.width(
-        (_viewport.width.clamp(0, webtoonMaxWidth) * _pixelRatio).ceil(),
+        (webtoonWidth(_viewport.width) * _pixelRatio).ceil(),
       ),
     };
   }
@@ -347,6 +348,19 @@ class ReaderController extends ChangeNotifier {
 
   // --------------------------------------------------------------- settings
 
+  /// Q13: the webtoon strip fills the window width instead of stopping at
+  /// [webtoonMaxWidth]. Saved in the settings for all books.
+  bool get webtoonFillWidth => _settings.webtoonFillWidth;
+
+  void toggleWebtoonFillWidth() => updateSettings(
+    _settings.copyWith(webtoonFillWidth: !_settings.webtoonFillWidth),
+  );
+
+  /// Width of the webtoon strip in a view [available] logical pixels wide.
+  double webtoonWidth(double available) => _settings.webtoonFillWidth
+      ? available
+      : available.clamp(0, webtoonMaxWidth).toDouble();
+
   void updateSettings(AppSettings value) {
     final old = _settings;
     _settings = value;
@@ -360,6 +374,15 @@ class ReaderController extends ChangeNotifier {
     if (old.preloadAhead != value.preloadAhead ||
         old.preloadBehind != value.preloadBehind) {
       _replan();
+    }
+    if (old.webtoonFillWidth != value.webtoonFillWidth &&
+        session.mode == ViewMode.webtoon) {
+      // Wider strip, bigger decode size (pages on screen stay up, scaled,
+      // until their sharper versions are ready).
+      final target = _targetFor(ViewMode.webtoon);
+      if (target != null && !(_target?.closeTo(target) ?? false)) {
+        _applyTarget(target);
+      }
     }
     _scheduleSettingsSave();
     notifyListeners();

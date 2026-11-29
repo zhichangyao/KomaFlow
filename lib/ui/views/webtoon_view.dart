@@ -10,8 +10,8 @@ import '../reader_controller.dart';
 import '../widgets/page_image_view.dart';
 
 /// Webtoon mode: all pages in one vertical strip, fitted to the window width
-/// (at most [webtoonMaxWidth]), scrolled automatically at the session's
-/// speed (decisions Q3, Q8).
+/// (at most [webtoonMaxWidth] unless the user chose the full width, Q13),
+/// scrolled automatically at the session's speed (decisions Q3, Q8).
 ///
 /// The strip is a two-way list anchored on a page: pages before the anchor
 /// grow upwards, so a page whose real height arrives late never pushes the
@@ -43,6 +43,7 @@ class _WebtoonViewState extends State<WebtoonView>
   bool _visibleScheduled = false;
   Timer? _wheelRelease;
   int _pointersDown = 0;
+  double? _lastWidth;
 
   ReaderController get _c => widget.controller;
   ReaderSession get _session => _c.session;
@@ -181,7 +182,8 @@ class _WebtoonViewState extends State<WebtoonView>
         onTap: widget.onCenterTap,
         child: LayoutBuilder(
           builder: (context, box) {
-            final width = math.min(box.maxWidth, webtoonMaxWidth);
+            final width = _c.webtoonWidth(box.maxWidth);
+            _keepPositionOnResize(width);
             return KeyedSubtree(
               key: _viewportKey,
               child: CustomScrollView(
@@ -208,6 +210,20 @@ class _WebtoonViewState extends State<WebtoonView>
         ),
       ),
     );
+  }
+
+  /// The strip got wider or narrower (Q13 toggle, window resize): every
+  /// page's height changes by the same factor, so scaling the offset keeps
+  /// the same line of the comic at the top of the screen. Runs during
+  /// layout, before the viewport lays out with the new heights.
+  void _keepPositionOnResize(double width) {
+    final last = _lastWidth;
+    _lastWidth = width;
+    if (last == null || last == width || last <= 0 || !_scroll.hasClients) {
+      return;
+    }
+    final pos = _scroll.position;
+    pos.correctPixels(pos.pixels * width / last);
   }
 
   Widget _item(int index, double width) {

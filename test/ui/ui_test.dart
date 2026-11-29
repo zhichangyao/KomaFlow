@@ -98,5 +98,28 @@ void main() {
       expect(controller.loadedPageCount, 0);
       controller.dispose();
     });
+
+    test('webtoon fill width toggles the strip width cap (Q13)', () {
+      final controller = ReaderController(
+        session: ReaderSession(),
+        settings: const AppSettings(),
+        settingsFile: File(
+          '${Directory.systemTemp.path}/iv_unused_settings.json',
+        ),
+      );
+      expect(controller.webtoonFillWidth, isFalse);
+      expect(controller.webtoonWidth(1512), webtoonMaxWidth);
+      expect(controller.webtoonWidth(600), 600);
+
+      controller.toggleWebtoonFillWidth();
+      expect(controller.webtoonFillWidth, isTrue);
+      expect(controller.settings.webtoonFillWidth, isTrue); // saved for all
+      expect(controller.webtoonWidth(1512), 1512);
+      expect(controller.webtoonWidth(600), 600);
+
+      controller.toggleWebtoonFillWidth();
+      expect(controller.webtoonWidth(1512), webtoonMaxWidth);
+      controller.dispose();
+    });
   });
 }

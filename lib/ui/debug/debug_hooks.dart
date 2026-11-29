@@ -86,6 +86,8 @@ void installDebugHooks(
         await Future<void>.delayed(const Duration(milliseconds: 800));
       case 'open':
         await controller.openPath(params['path']!);
+      case 'fill':
+        controller.toggleWebtoonFillWidth();
       case 'state':
         break;
       case 'timings:reset':
@@ -299,7 +301,11 @@ Map<String, Object> _frameStats() {
   // ProMotion Macs): while something animates every frame, a gap of n
   // refresh periods between two frames means n - 1 frames were dropped.
   final hz =
-      WidgetsBinding.instance.platformDispatcher.displays.firstOrNull
+      WidgetsBinding
+          .instance
+          .platformDispatcher
+          .displays
+          .firstOrNull
           ?.refreshRate ??
       60;
   final period = Duration.microsecondsPerSecond / hz;

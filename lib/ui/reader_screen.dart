@@ -270,6 +270,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
           return KeyEventResult.handled;
       }
     }
+    if (key == LogicalKeyboardKey.keyW &&
+        !repeat &&
+        !keys.isMetaPressed &&
+        _session.mode == ViewMode.webtoon) {
+      _c.toggleWebtoonFillWidth(); // Q13
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.keyF && !repeat && !keys.isMetaPressed) {
       unawaited(widget.window.toggle());
       return KeyEventResult.handled;

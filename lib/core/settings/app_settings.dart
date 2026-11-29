@@ -16,6 +16,7 @@ class AppSettings {
     this.defaultMode = ViewMode.single,
     this.defaultDirection = ReadingDirection.leftToRight,
     this.fadeTransition = false,
+    this.webtoonFillWidth = false,
   });
 
   static const maxPreload = 10;
@@ -29,6 +30,9 @@ class AppSettings {
   final ReadingDirection defaultDirection; // Q6
   final bool fadeTransition; // Q9
 
+  /// Webtoon strip as wide as the window instead of at most 1000 (Q13).
+  final bool webtoonFillWidth;
+
   AppSettings copyWith({
     EndAction? endAction,
     Duration? interval,
@@ -38,6 +42,7 @@ class AppSettings {
     ViewMode? defaultMode,
     ReadingDirection? defaultDirection,
     bool? fadeTransition,
+    bool? webtoonFillWidth,
   }) => AppSettings(
     endAction: endAction ?? this.endAction,
     interval: PageInterval.clamp(interval ?? this.interval),
@@ -47,6 +52,7 @@ class AppSettings {
     defaultMode: defaultMode ?? this.defaultMode,
     defaultDirection: defaultDirection ?? this.defaultDirection,
     fadeTransition: fadeTransition ?? this.fadeTransition,
+    webtoonFillWidth: webtoonFillWidth ?? this.webtoonFillWidth,
   );
 
   Map<String, Object?> toJson() => {
@@ -58,6 +64,7 @@ class AppSettings {
     'defaultMode': defaultMode.name,
     'defaultDirection': defaultDirection.name,
     'fadeTransition': fadeTransition,
+    'webtoonFillWidth': webtoonFillWidth,
   };
 
   /// Unknown or invalid values fall back to the defaults.
@@ -84,6 +91,9 @@ class AppSettings {
       ),
       fadeTransition: json['fadeTransition'] is bool
           ? json['fadeTransition'] as bool
+          : null,
+      webtoonFillWidth: json['webtoonFillWidth'] is bool
+          ? json['webtoonFillWidth'] as bool
           : null,
     );
   }

@@ -15,6 +15,7 @@ void main() {
     expect(s.scrollSpeed, 100); // Q3
     expect(s.defaultDirection, ReadingDirection.leftToRight); // Q6
     expect(s.fadeTransition, isFalse); // Q9
+    expect(s.webtoonFillWidth, isFalse); // Q13
     expect((s.preloadAhead, s.preloadBehind), (4, 2));
   });
 
@@ -34,6 +35,7 @@ void main() {
           defaultMode: ViewMode.webtoon,
           defaultDirection: ReadingDirection.rightToLeft,
           fadeTransition: true,
+          webtoonFillWidth: true,
         )
         .save(file);
 
@@ -45,6 +47,7 @@ void main() {
     expect(s.defaultMode, ViewMode.webtoon);
     expect(s.defaultDirection, ReadingDirection.rightToLeft);
     expect(s.fadeTransition, isTrue);
+    expect(s.webtoonFillWidth, isTrue);
   });
 
   test('invalid values are clamped or ignored', () {
@@ -55,6 +58,7 @@ void main() {
       'preloadAhead': 0,
       'preloadBehind': 50,
       'fadeTransition': 'yes',
+      'webtoonFillWidth': 1,
     });
     expect(s.endAction, EndAction.stop);
     expect(s.interval, PageInterval.min);
@@ -62,6 +66,7 @@ void main() {
     expect(s.preloadAhead, 1);
     expect(s.preloadBehind, AppSettings.maxPreload);
     expect(s.fadeTransition, isFalse);
+    expect(s.webtoonFillWidth, isFalse);
     expect(AppSettings.fromJson('garbage').endAction, EndAction.stop);
   });
 }
