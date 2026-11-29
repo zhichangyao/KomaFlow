@@ -4,11 +4,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_viewer/core/image/image_header.dart';
-import 'package:image_viewer/core/reader/reader_session.dart';
-import 'package:image_viewer/core/settings/app_settings.dart';
-import 'package:image_viewer/ui/page_image.dart';
-import 'package:image_viewer/ui/reader_controller.dart';
+import 'package:komaflow/core/image/image_header.dart';
+import 'package:komaflow/core/reader/reader_session.dart';
+import 'package:komaflow/core/settings/app_settings.dart';
+import 'package:komaflow/ui/page_image.dart';
+import 'package:komaflow/ui/reader_controller.dart';
 
 /// A real PNG of [w] x [h], encoded by the engine.
 Future<Uint8List> pngBytes(int w, int h) async {

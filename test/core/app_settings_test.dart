@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:image_viewer/core/layout/page_frames.dart';
-import 'package:image_viewer/core/layout/view_mode.dart';
-import 'package:image_viewer/core/playback/playback_settings.dart';
-import 'package:image_viewer/core/settings/app_settings.dart';
+import 'package:komaflow/core/layout/page_frames.dart';
+import 'package:komaflow/core/layout/view_mode.dart';
+import 'package:komaflow/core/playback/playback_settings.dart';
+import 'package:komaflow/core/settings/app_settings.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

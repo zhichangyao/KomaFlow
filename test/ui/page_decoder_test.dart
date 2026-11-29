@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_viewer/core/image/image_header.dart';
-import 'package:image_viewer/ui/page_decoder.dart';
-import 'package:image_viewer/ui/page_image.dart';
+import 'package:komaflow/core/image/image_header.dart';
+import 'package:komaflow/ui/page_decoder.dart';
+import 'package:komaflow/ui/page_image.dart';
 
 const _all = {
   '.jpg',

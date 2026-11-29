@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:image_viewer/ui/reader_screen.dart';
+import 'package:komaflow/ui/reader_screen.dart';
 
 void main() {
   test('speed keys: main row, numpad and by character', () {

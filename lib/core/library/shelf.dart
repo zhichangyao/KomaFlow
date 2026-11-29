@@ -7,7 +7,7 @@ import '../book/folder_book.dart';
 import '../book/image_formats.dart';
 
 /// The app's own book folder (iOS: Documents, visible in the Files app as
-/// "On My iPhone › [项目名]"), shown as a bookshelf.
+/// "On My iPhone › KomaFlow"), shown as a bookshelf.
 enum ShelfKind {
   /// A zip / cbz file.
   archive,

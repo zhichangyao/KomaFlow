@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:image_viewer/core/sort/natural_sort.dart';
+import 'package:komaflow/core/sort/natural_sort.dart';
 import 'package:test/test.dart';
 
 List<String> sortedNatural(List<String> input) =>

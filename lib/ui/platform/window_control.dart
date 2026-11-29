@@ -21,7 +21,7 @@ class WindowControl extends ChangeNotifier {
     }
   }
 
-  static const _channel = MethodChannel('image_viewer/window');
+  static const _channel = MethodChannel('komaflow/window');
   static bool get _isMac => !kIsWeb && Platform.isMacOS;
 
   /// Called when the macOS window is minimized.

@@ -1,4 +1,4 @@
-# [项目名]
+# KomaFlow
 
 [中文](#中文) | [English](#english)
 
@@ -6,7 +6,9 @@
 
 ## 中文
 
-一个开源的 Mac 漫画 / 图片阅读器，核心是**自动播放**：按顺序自动翻页，播放中可以随时调整速度，并且立即生效。用 Flutter 编写，第一版发布 macOS，同时保证 iOS 可以编译运行。
+**KomaFlow**（漫流）是一个开源的 Mac 漫画 / 图片阅读器，核心是**自动播放**：按顺序自动翻页，播放中可以随时调整速度，并且立即生效。用 Flutter 编写，第一版发布 macOS，同时保证 iOS 可以编译运行。
+
+名字的由来：コマ（koma）是日语里漫画的「分格」，flow 是「流动」：漫画一格格自己往下走。
 
 > 状态：第 3 阶段已完成：MVP 功能加上 ImageIO 原生解码（HEIC / AVIF / JPEG XL）。可以在 macOS 上使用，iOS 可以编译运行。
 
@@ -36,7 +38,7 @@ iOS：点屏幕左 / 中 / 右三个区域，或左右滑动。
 
 ### iOS 上怎么放书
 
-App 有自己的文件夹，在“文件”App 里显示为 **我的 iPhone › [项目名]**。把 zip / cbz 或整个漫画文件夹放进去（用“文件”App、AirDrop 或 Mac 上的 Finder 同步都可以），启动页的“我的书架”就会列出来；也可以在书架上点“导入 zip / cbz”，从别处选文件复制进来。阅读进度、“下一本”在书架里的书之间都能用。
+App 有自己的文件夹，在“文件”App 里显示为 **我的 iPhone › KomaFlow**。把 zip / cbz 或整个漫画文件夹放进去（用“文件”App、AirDrop 或 Mac 上的 Finder 同步都可以），启动页的“我的书架”就会列出来；也可以在书架上点“导入 zip / cbz”，从别处选文件复制进来。阅读进度、“下一本”在书架里的书之间都能用。
 
 ### 构建
 
@@ -54,7 +56,7 @@ flutter test
 也可以在命令行里直接打开一本书：
 
 ```bash
-build/macos/Build/Products/Debug/image_viewer.app/Contents/MacOS/image_viewer ~/Comics/某本漫画.cbz
+build/macos/Build/Products/Debug/KomaFlow.app/Contents/MacOS/KomaFlow ~/Comics/某本漫画.cbz
 ```
 
 macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需要改用 security-scoped bookmark，说明写在 `macos/Runner/*.entitlements` 的注释里。
@@ -92,7 +94,9 @@ macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需�
 
 ## English
 
-An open-source manga / image reader for macOS built around **auto-play**: pages turn by themselves, and you can change the speed while it plays, with the change taking effect right away. Written in Flutter; the first release targets macOS, and iOS is kept building and running from day one.
+**KomaFlow** is an open-source manga / image reader for macOS built around **auto-play**: pages turn by themselves, and you can change the speed while it plays, with the change taking effect right away. Written in Flutter; the first release targets macOS, and iOS is kept building and running from day one.
+
+The name: *koma* (コマ) is Japanese for a manga panel, and the panels *flow* on by themselves.
 
 > Status: phase 3 done: the MVP plus native ImageIO decoding (HEIC / AVIF / JPEG XL). Usable on macOS, builds and runs on iOS.
 
@@ -122,7 +126,7 @@ iOS: tap the left / center / right third of the screen, or swipe left / right.
 
 ### Books on iOS
 
-The app has its own folder, shown in the Files app as **On My iPhone › [项目名]**. Put zip / cbz files or whole comic folders there (Files, AirDrop or Finder sync from a Mac) and they appear on the start screen's bookshelf; "Import zip / cbz" on the shelf copies a file in from elsewhere. Reading progress and "next book" work across the shelf.
+The app has its own folder, shown in the Files app as **On My iPhone › KomaFlow**. Put zip / cbz files or whole comic folders there (Files, AirDrop or Finder sync from a Mac) and they appear on the start screen's bookshelf; "Import zip / cbz" on the shelf copies a file in from elsewhere. Reading progress and "next book" work across the shelf.
 
 ### Build
 
@@ -140,7 +144,7 @@ flutter test
 A book can also be opened from the command line:
 
 ```bash
-build/macos/Build/Products/Debug/image_viewer.app/Contents/MacOS/image_viewer ~/Comics/SomeBook.cbz
+build/macos/Build/Products/Debug/KomaFlow.app/Contents/MacOS/KomaFlow ~/Comics/SomeBook.cbz
 ```
 
 The macOS App Sandbox is off for now (no App Store release). Shipping on the App Store will need security-scoped bookmarks; see the notes in `macos/Runner/*.entitlements`.

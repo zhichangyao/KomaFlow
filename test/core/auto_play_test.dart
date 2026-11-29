@@ -1,5 +1,5 @@
-import 'package:image_viewer/core/playback/auto_play.dart';
-import 'package:image_viewer/core/playback/playback_settings.dart';
+import 'package:komaflow/core/playback/auto_play.dart';
+import 'package:komaflow/core/playback/playback_settings.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_time.dart';

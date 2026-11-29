@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:image_viewer/core/book/book_source.dart';
-import 'package:image_viewer/core/library/shelf.dart';
-import 'package:image_viewer/core/progress/progress_store.dart';
-import 'package:image_viewer/core/reader/reader_session.dart';
+import 'package:komaflow/core/book/book_source.dart';
+import 'package:komaflow/core/library/shelf.dart';
+import 'package:komaflow/core/progress/progress_store.dart';
+import 'package:komaflow/core/reader/reader_session.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

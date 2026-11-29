@@ -7,7 +7,7 @@ Pod::Spec.new do |s|
   s.version          = '0.1.0'
   s.summary          = 'Decodes images with Apple ImageIO (HEIC, AVIF, JPEG XL) at display size.'
   s.description      = <<-DESC
-Decodes images with Apple ImageIO on macOS and iOS for the [项目名] reader.
+Decodes images with Apple ImageIO on macOS and iOS for the KomaFlow reader.
                        DESC
   s.homepage         = 'https://github.com/zhichangyao'
   s.license          = { :file => '../LICENSE' }

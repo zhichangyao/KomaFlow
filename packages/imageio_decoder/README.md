@@ -1,6 +1,6 @@
 # imageio_decoder
 
-Local Flutter plugin of [项目名]: decodes images with Apple's ImageIO on
+Local Flutter plugin of KomaFlow: decodes images with Apple's ImageIO on
 macOS and iOS from one shared Swift source (`sharedDarwinSource: true`).
 
 - Decodes at a target size (ImageIO downsamples while decoding), applies EXIF

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:image_viewer/core/image/image_header.dart';
+import 'package:komaflow/core/image/image_header.dart';
 import 'package:test/test.dart';
 
 Uint8List bytes(List<int> b) => Uint8List.fromList(b);

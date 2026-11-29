@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:image_viewer/core/preload/page_loader.dart';
+import 'package:komaflow/core/preload/page_loader.dart';
 import 'package:test/test.dart';
 
 /// A loaded page in tests: tracks whether it was released.

@@ -4,7 +4,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-const _allowedPackages = {'archive', 'path', 'charset', 'image_viewer'};
+const _allowedPackages = {'archive', 'path', 'charset', 'komaflow'};
 
 void main() {
   test('lib/core imports no Flutter code', () {
@@ -51,5 +51,5 @@ bool _isAllowedPackage(String uri) {
   final name = uri.substring('package:'.length).split('/').first;
   if (!_allowedPackages.contains(name)) return false;
   // Inside our own package, core may only import core.
-  return name != 'image_viewer' || uri.startsWith('package:image_viewer/core/');
+  return name != 'komaflow' || uri.startsWith('package:komaflow/core/');
 }

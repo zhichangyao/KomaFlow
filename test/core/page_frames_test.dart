@@ -1,4 +1,4 @@
-import 'package:image_viewer/core/layout/page_frames.dart';
+import 'package:komaflow/core/layout/page_frames.dart';
 import 'package:test/test.dart';
 
 FrameBuilder builder(

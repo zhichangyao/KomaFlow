@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'ui/app.dart';
 
 /// Opens a book passed on the command line, e.g.
-/// `image_viewer.app/Contents/MacOS/image_viewer ~/Comics/Vol1`.
+/// `KomaFlow.app/Contents/MacOS/KomaFlow ~/Comics/Vol1`.
 /// Only an existing path counts: macOS and Xcode add flags of their own.
 void main(List<String> args) {
   final path = args
@@ -15,5 +15,5 @@ void main(List<String> args) {
             FileSystemEntity.typeSync(a) != FileSystemEntityType.notFound,
       )
       .firstOrNull;
-  runApp(ImageViewerApp(initialPath: path));
+  runApp(KomaFlowApp(initialPath: path));
 }

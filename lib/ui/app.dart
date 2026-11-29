@@ -15,19 +15,19 @@ import 'platform/window_control.dart';
 import 'reader_controller.dart';
 import 'reader_screen.dart';
 
-const appTitle = '[项目名]';
+const appTitle = 'KomaFlow';
 
-class ImageViewerApp extends StatefulWidget {
-  const ImageViewerApp({super.key, this.initialPath});
+class KomaFlowApp extends StatefulWidget {
+  const KomaFlowApp({super.key, this.initialPath});
 
   /// A folder or archive to open at start-up (command-line argument).
   final String? initialPath;
 
   @override
-  State<ImageViewerApp> createState() => _ImageViewerAppState();
+  State<KomaFlowApp> createState() => _KomaFlowAppState();
 }
 
-class _ImageViewerAppState extends State<ImageViewerApp> {
+class _KomaFlowAppState extends State<KomaFlowApp> {
   late final Future<ReaderController> _controller = _create().then((c) {
     if (widget.initialPath case final path?) c.openPath(path);
     return c;

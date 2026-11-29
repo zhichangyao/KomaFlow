@@ -4,10 +4,10 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:charset/charset.dart';
-import 'package:image_viewer/core/book/book_opener.dart';
-import 'package:image_viewer/core/book/book_source.dart';
-import 'package:image_viewer/core/book/filename_encoding.dart';
-import 'package:image_viewer/core/book/image_formats.dart';
+import 'package:komaflow/core/book/book_opener.dart';
+import 'package:komaflow/core/book/book_source.dart';
+import 'package:komaflow/core/book/filename_encoding.dart';
+import 'package:komaflow/core/book/image_formats.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

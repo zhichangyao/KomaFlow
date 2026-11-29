@@ -1,5 +1,5 @@
-name: image_viewer
-description: "[项目名] - a manga / image reader for macOS (and iOS) built around auto-play."
+name: komaflow
+description: "KomaFlow - a manga / image reader for macOS (and iOS) built around auto-play."
 publish_to: 'none'
 version: 0.1.0+1
 

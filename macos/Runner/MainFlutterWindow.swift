@@ -20,23 +20,13 @@ class MainFlutterWindow: NSWindow {
     self.collectionBehavior.insert(.fullScreenPrimary)
     setUpWindowChannel(messenger: flutterViewController.engine.binaryMessenger)
 
+    // The window title is the product name (PRODUCT_NAME in
+    // Configs/AppInfo.xcconfig), set by FlutterAppDelegate at launch.
     super.awakeFromNib()
-
-    // FlutterAppDelegate.applicationWillFinishLaunching renames the window to
-    // the product name ("image_viewer") after this point, so the display
-    // title is set once launching has finished.
-    titleObserver = NotificationCenter.default.addObserver(
-      forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main
-    ) { [weak self] _ in
-      self?.title = Self.appTitle
-    }
   }
 
-  static let appTitle = "[项目名]"
-  private var titleObserver: NSObjectProtocol?
-
   private func setUpWindowChannel(messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "image_viewer/window", binaryMessenger: messenger)
+    let channel = FlutterMethodChannel(name: "komaflow/window", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
       guard let self = self else {
         result(nil)

@@ -44,7 +44,7 @@ profile 构建会注册调试钩子（`lib/ui/debug/debug_hooks.dart`，release 
 
 ```bash
 flutter build macos --profile
-build/macos/Build/Products/Profile/image_viewer.app/Contents/MacOS/image_viewer /tmp/books/Big600.cbz
+build/macos/Build/Products/Profile/KomaFlow.app/Contents/MacOS/KomaFlow /tmp/books/Big600.cbz
 # 日志里会打印 "The Dart VM service is listening on http://127.0.0.1:XXXX/YYYY=/"
 dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=timings:reset
 dart run tool/debug_client.dart http://127.0.0.1:XXXX/YYYY=/ command cmd=burst:100:50

@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:image_viewer/core/book/book_source.dart';
-import 'package:image_viewer/core/layout/page_frames.dart';
-import 'package:image_viewer/core/layout/view_mode.dart';
-import 'package:image_viewer/core/progress/progress_store.dart';
+import 'package:komaflow/core/book/book_source.dart';
+import 'package:komaflow/core/layout/page_frames.dart';
+import 'package:komaflow/core/layout/view_mode.dart';
+import 'package:komaflow/core/progress/progress_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 

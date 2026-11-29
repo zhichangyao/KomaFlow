@@ -8,7 +8,7 @@ import '../app.dart' show appTitle;
 import '../reader_controller.dart';
 
 /// iOS start screen: the books in the app's own folder (Documents, shown in
-/// the Files app as "On My iPhone › [项目名]"). Folders of volumes are
+/// the Files app as "On My iPhone › KomaFlow"). Folders of volumes are
 /// browsed into; books open on tap. Shows how far each book was read.
 class ShelfView extends StatefulWidget {
   const ShelfView({
