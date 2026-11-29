@@ -10,6 +10,7 @@ import '../core/book/book_opener.dart';
 import '../core/book/book_source.dart';
 import '../core/layout/page_frames.dart';
 import '../core/layout/view_mode.dart';
+import '../core/library/shelf.dart';
 import '../core/playback/playback_settings.dart';
 import '../core/preload/page_loader.dart';
 import '../core/reader/reader_session.dart';
@@ -33,7 +34,9 @@ class ReaderController extends ChangeNotifier {
     required AppSettings settings,
     required this.settingsFile,
     PageDecoder? decoder,
+    this.libraryDir,
   }) : _settings = settings,
+       shelfFolder = libraryDir,
        decoder = decoder ?? PageDecoder.flutterOnly() {
     session
       ..endAction = settings.endAction
@@ -49,6 +52,16 @@ class ReaderController extends ChangeNotifier {
 
   /// Flutter's decoder or ImageIO, per page (see [PageDecoder]).
   final PageDecoder decoder;
+
+  /// iOS: the app's own book folder (Documents, shown in the Files app).
+  /// Null on macOS, where books are opened from anywhere.
+  final String? libraryDir;
+
+  /// The shelf folder being browsed (stays put while a book is open).
+  String? shelfFolder;
+
+  /// Bumped when the library changed (import), so the shelf reloads.
+  int shelfVersion = 0;
 
   AppSettings _settings;
   AppSettings get settings => _settings;
@@ -103,6 +116,36 @@ class ReaderController extends ChangeNotifier {
       _opening = false;
       if (!_disposed) notifyListeners();
     }
+  }
+
+  /// iOS import: copies the picked files (temporary copies made by the
+  /// system picker) into [libraryDir], removes the temporary copies, and
+  /// opens the first one.
+  Future<void> importAndOpen(List<String> pickedPaths) async {
+    final lib = libraryDir;
+    if (lib == null || pickedPaths.isEmpty) return;
+    final imported = <String>[];
+    for (final source in pickedPaths) {
+      try {
+        imported.add(await importIntoLibrary(source, lib));
+        if (p.isWithin(Directory.systemTemp.path, source)) {
+          await File(source).delete();
+        }
+      } catch (e) {
+        _error = '无法导入 ${p.basename(source)}：$e';
+      }
+    }
+    shelfFolder = lib;
+    shelfVersion++;
+    notifyListeners();
+    if (imported.isNotEmpty) await openPath(imported.first);
+  }
+
+  /// Closes the book and returns to the shelf (iOS).
+  Future<void> closeBook() async {
+    await session.close();
+    shelfVersion++;
+    notifyListeners();
   }
 
   void clearError() {

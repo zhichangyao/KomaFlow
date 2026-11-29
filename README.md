@@ -34,6 +34,10 @@
 
 iOS：点屏幕左 / 中 / 右三个区域，或左右滑动。
 
+### iOS 上怎么放书
+
+App 有自己的文件夹，在“文件”App 里显示为 **我的 iPhone › [项目名]**。把 zip / cbz 或整个漫画文件夹放进去（用“文件”App、AirDrop 或 Mac 上的 Finder 同步都可以），启动页的“我的书架”就会列出来；也可以在书架上点“导入 zip / cbz”，从别处选文件复制进来。阅读进度、“下一本”在书架里的书之间都能用。
+
 ### 构建
 
 需要 Flutter 3.47.5 或更高版本，以及 Xcode。
@@ -59,7 +63,7 @@ macOS 版目前关闭了 App 沙盒（不上架 App Store）。以后上架需�
 
 - 动图（GIF / WebP / APNG）只显示第一帧。
 - 还不支持 rar / 7z，也不支持压缩包里再套压缩包。
-- iOS 上目前只能打开 zip / cbz，不能打开文件夹。
+- iOS 上的书要先放进 App 自己的文件夹（会占用一份存储空间），还不能直接打开 iCloud 云盘等其他位置的文件。
 - zip 里的文件名不是 UTF-8 时，按 GBK 解码；还不能手动切换成 Shift-JIS 等其他编码。
 - 手动翻到最后一页时只会提示“已经是最后一页”。“读到最后：停止 / 循环 / 下一本”这个设置只在自动播放时生效。
 
@@ -116,6 +120,10 @@ An open-source manga / image reader for macOS built around **auto-play**: pages 
 
 iOS: tap the left / center / right third of the screen, or swipe left / right.
 
+### Books on iOS
+
+The app has its own folder, shown in the Files app as **On My iPhone › [项目名]**. Put zip / cbz files or whole comic folders there (Files, AirDrop or Finder sync from a Mac) and they appear on the start screen's bookshelf; "Import zip / cbz" on the shelf copies a file in from elsewhere. Reading progress and "next book" work across the shelf.
+
 ### Build
 
 Requires Flutter 3.47.5 or later and Xcode.
@@ -141,7 +149,7 @@ The macOS App Sandbox is off for now (no App Store release). Shipping on the App
 
 - Animated GIF / WebP / APNG show their first frame only.
 - No rar / 7z yet, no archives inside archives.
-- iOS opens zip / cbz only, not folders, for now.
+- On iOS, books must be copied into the app's own folder (uses storage); opening files in place from iCloud Drive and other providers is not supported yet.
 - Zip entry names that are not UTF-8 are decoded as GBK; no manual switch to Shift-JIS etc. yet.
 - Turning past the last page by hand only shows a notice; "at the end: stop / loop / next book" applies to auto-play.
 

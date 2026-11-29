@@ -8,11 +8,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
+import '../core/book/image_formats.dart';
 import '../core/layout/view_mode.dart';
 import '../core/reader/reader_session.dart';
 import 'debug/debug_hooks.dart';
 import 'platform/window_control.dart';
 import 'reader_controller.dart';
+import 'shelf/shelf_view.dart';
 import 'views/paged_view.dart';
 import 'views/webtoon_view.dart';
 import 'widgets/control_bar.dart';
@@ -99,7 +101,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
     super.dispose();
   }
 
+  String? _shownBook;
+
   void _onControllerChanged() {
+    final book = _session.book?.path;
+    if (book != _shownBook) {
+      // A book just opened: start with the page alone on screen.
+      _shownBook = book;
+      if (book != null) _overlay = false;
+    }
     if (mounted) setState(() {}); // title, cursor, overlay follow the book
     if (_c.noticeSerial != _shownNotice) {
       _shownNotice = _c.noticeSerial;
@@ -139,6 +149,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void _scheduleHide() {
     _hideTimer?.cancel();
     if (_session.book == null) return;
+    // Touch: the bar stays until the user taps again, unless auto-play runs
+    // (with a mouse, moving it brings the bar back, so hiding is cheap).
+    if (!_isMac && !_session.isPlaying) return;
     _hideTimer = Timer(const Duration(milliseconds: 2500), () {
       if (mounted && !_overBar && _session.book != null) {
         setState(() => _overlay = false);
@@ -178,8 +191,35 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _focus.requestFocus();
   }
 
+  /// iOS: pick zip / cbz files and copy them into the app's book folder.
+  Future<void> _importArchives() async {
+    debugLogEvent('import: picker opening');
+    const group = XTypeGroup(
+      label: '漫画压缩包',
+      extensions: ['zip', 'cbz'],
+      // iOS has no type for .cbz; filter after picking.
+      uniformTypeIdentifiers: [
+        'public.zip-archive',
+        'com.pkware.zip-archive',
+        'public.data',
+      ],
+    );
+    final files = await openFiles(
+      acceptedTypeGroups: [group],
+      confirmButtonText: '导入',
+    );
+    debugLogEvent('import: picked ${files.length}');
+    final archives = [
+      for (final f in files)
+        if (isArchiveName(f.path)) f.path,
+    ];
+    if (archives.isNotEmpty) await _c.importAndOpen(archives);
+    _focus.requestFocus();
+  }
+
   Future<void> _openMenu() async {
-    if (!_isMac) return _openArchive(); // iOS: archives only for now
+    // iOS: books live on the shelf; the open button goes back to it.
+    if (_c.libraryDir != null) return _c.closeBook();
     final box = context.findRenderObject() as RenderBox?;
     final size = box?.size ?? Size.zero;
     final choice = await showMenu<String>(
@@ -316,6 +356,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
         return ListenableBuilder(
           listenable: _c,
           builder: (context, _) {
+            if (_session.book == null && _c.libraryDir != null) {
+              return ShelfView(controller: _c, onImport: _importArchives);
+            }
             if (_session.book == null) {
               return _EmptyState(
                 controller: _c,
@@ -380,6 +423,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
       right: 0,
       bottom: 0,
       child: MouseRegion(
+        // Not opaque: an opaque MouseRegion is a hit target itself and would
+        // swallow taps meant for what lies under the hidden bar (the page,
+        // the iOS shelf's import button).
+        opaque: false,
         onEnter: (_) => _overBar = true,
         onExit: (_) {
           _overBar = false;
@@ -395,6 +442,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               controller: _c,
               window: widget.window,
               onOpen: _openMenu,
+              openIsShelf: _c.libraryDir != null,
               onSettings: _openSettings,
             ),
           ),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../core/library/shelf.dart';
 import '../core/progress/progress_store.dart';
 import '../core/reader/reader_session.dart';
 import '../core/settings/app_settings.dart';
@@ -53,8 +54,14 @@ class _ImageViewerAppState extends State<ImageViewerApp> {
     final progress = await ProgressStore.load(
       File(p.join(dir.path, 'progress.json')),
     );
+    // iOS: books live in the app's Documents folder (visible in the Files
+    // app); progress is keyed relative to it, since its path can change.
+    final libraryDir = Platform.isIOS
+        ? (await getApplicationDocumentsDirectory()).path
+        : null;
     final session = ReaderSession(
       progress: progress,
+      progressKey: libraryDir == null ? null : libraryProgressKey(libraryDir),
       defaults: ReaderDefaults(
         mode: settings.defaultMode,
         direction: settings.defaultDirection,
@@ -65,6 +72,7 @@ class _ImageViewerAppState extends State<ImageViewerApp> {
       settings: settings,
       settingsFile: settingsFile,
       decoder: await PageDecoder.create(),
+      libraryDir: libraryDir,
     );
   }
 

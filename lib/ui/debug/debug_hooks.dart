@@ -30,6 +30,17 @@ void installDebugHooks(
 ) {
   if (kReleaseMode || _installed) return;
   _installed = true;
+  // Keep uncaught errors visible to automated checks.
+  final previousOnError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugLogEvent('error: $error');
+    return previousOnError?.call(error, stack) ?? false;
+  };
+  final previousFlutterError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    debugLogEvent('flutter error: ${details.exceptionAsString()}');
+    previousFlutterError?.call(details);
+  };
   SchedulerBinding.instance.addTimingsCallback(_timings.addAll);
 
   developer.registerExtension('ext.iv.snapshot', (method, params) async {
@@ -142,6 +153,7 @@ void installDebugHooks(
         'endAction': controller.settings.endAction.name,
         'error': controller.error,
         'keys': debugKeyLog,
+        'events': debugEvents,
         'loadedPages': controller.loadedPageCount,
         'decodes': {
           'imageio': controller.decoder.imageioDecodes,
@@ -158,6 +170,15 @@ bool _installed = false;
 
 /// Last key events seen by the reader (debug / profile builds).
 final debugKeyLog = <String>[];
+
+/// Notable events (errors, actions) for automated checks.
+final debugEvents = <String>[];
+
+void debugLogEvent(String event) {
+  if (kReleaseMode) return;
+  debugEvents.add(event);
+  if (debugEvents.length > 20) debugEvents.removeAt(0);
+}
 
 void debugLogKey(Object event) {
   if (kReleaseMode) return;

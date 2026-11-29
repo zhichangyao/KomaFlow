@@ -31,12 +31,16 @@ class ControlBar extends StatelessWidget {
     required this.controller,
     required this.window,
     required this.onOpen,
+    this.openIsShelf = false,
     required this.onSettings,
   });
 
   final ReaderController controller;
   final WindowControl window;
   final VoidCallback onOpen;
+
+  /// iOS: the open button goes back to the bookshelf.
+  final bool openIsShelf;
   final VoidCallback onSettings;
 
   @override
@@ -157,9 +161,11 @@ class ControlBar extends StatelessWidget {
 
     final navigation = <Widget>[
       IconButton(
-        tooltip: '打开（⌘O）',
+        tooltip: openIsShelf ? '返回书架' : '打开（⌘O）',
         onPressed: onOpen,
-        icon: const Icon(Icons.folder_open),
+        icon: Icon(
+          openIsShelf ? Icons.library_books_outlined : Icons.folder_open,
+        ),
       ),
       IconButton(
         tooltip: '往左翻（←）',
