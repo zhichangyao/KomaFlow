@@ -16,13 +16,24 @@ class MainFlutterWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutterViewController)
 
-    self.title = "[项目名]"
     self.minSize = NSSize(width: 480, height: 360)
     self.collectionBehavior.insert(.fullScreenPrimary)
     setUpWindowChannel(messenger: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
+
+    // FlutterAppDelegate.applicationWillFinishLaunching renames the window to
+    // the product name ("image_viewer") after this point, so the display
+    // title is set once launching has finished.
+    titleObserver = NotificationCenter.default.addObserver(
+      forName: NSApplication.didFinishLaunchingNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      self?.title = Self.appTitle
+    }
   }
+
+  static let appTitle = "[项目名]"
+  private var titleObserver: NSObjectProtocol?
 
   private func setUpWindowChannel(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "image_viewer/window", binaryMessenger: messenger)

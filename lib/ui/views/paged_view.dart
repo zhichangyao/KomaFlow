@@ -128,12 +128,21 @@ class _PagedViewState extends State<PagedView> {
       ],
     );
 
+    final key = ValueKey((frame.first, frame.last, session.book?.path));
     return AnimatedSwitcher(
       duration: _c.settings.fadeTransition
           ? const Duration(milliseconds: 250)
           : Duration.zero,
+      // Crossfade: the new frame fades in on top while the old one stays
+      // fully opaque underneath. (The default fades both, so halfway the
+      // black background shows through and the picture looks dimmed.) A new
+      // closure each build makes AnimatedSwitcher re-wrap the outgoing frame
+      // with it, so the old frame is no longer faded out.
+      transitionBuilder: (child, animation) => child.key == key
+          ? FadeTransition(opacity: animation, child: child)
+          : child,
       child: SizedBox.expand(
-        key: ValueKey((frame.first, frame.last, session.book?.path)),
+        key: key,
         child: Center(child: pages),
       ),
     );

@@ -141,6 +141,7 @@ void installDebugHooks(
         'scrollSpeed': s.autoScroll.speed,
         'endAction': controller.settings.endAction.name,
         'error': controller.error,
+        'keys': debugKeyLog,
         'loadedPages': controller.loadedPageCount,
         'decodes': {
           'imageio': controller.decoder.imageioDecodes,
@@ -154,6 +155,15 @@ void installDebugHooks(
 }
 
 bool _installed = false;
+
+/// Last key events seen by the reader (debug / profile builds).
+final debugKeyLog = <String>[];
+
+void debugLogKey(Object event) {
+  if (kReleaseMode) return;
+  debugKeyLog.add(event.toString());
+  if (debugKeyLog.length > 12) debugKeyLog.removeAt(0);
+}
 
 /// Times decoding [path] [n] times (after one warm-up) with Flutter's
 /// decoder, ImageIO from bytes and ImageIO from the file path, at the
